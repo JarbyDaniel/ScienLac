@@ -3,48 +3,82 @@ from dash import  html
 from dash import dcc
 import dash
 import os
+import sys
 import flask
 
-os.chdir(os.path.dirname(os.path.abspath(__file__)))
+DASH_BASE_PATH = (os.getenv('DASH_MOUNT_PATH') or '').rstrip('/')
+
+
+def dash_href(path):
+    return f'{DASH_BASE_PATH}{path}' if DASH_BASE_PATH else path
+
 
 server = flask.Flask(__name__) # flask server creation
 
 #Dash app instantiation
-app = dash.Dash(__name__, server=server, suppress_callback_exceptions=True,meta_tags=[{'name':'viewport', 'content':'width=device-width, initial-scale=1.0'}])
-app.title = "Dashboard Scienti - Scopus"
+dash_kwargs = {}
+if DASH_BASE_PATH:
+    dash_kwargs['requests_pathname_prefix'] = f'{DASH_BASE_PATH}/'
+    dash_kwargs['routes_pathname_prefix'] = '/'
+app = dash.Dash(__name__, server=server, suppress_callback_exceptions=True,meta_tags=[{'name':'viewport', 'content':'width=device-width, initial-scale=1.0'}], **dash_kwargs)
+app.title = "ScienLac"
 
 
 #Here I Import the pages, I can´t do it above because the app must be created because 
 # this pages need it
-from pages import about_us, scopus, homepage, explorer, scienti, page404
+sys.modules.setdefault('index', sys.modules[__name__])
+from pages import about_us, scopus, explorer, scienti, page404
 
 
 
-APP_LOGO = "/assets/img/logo_dash.png"
+APP_LOGO = "assets/img/logo_dash.png"
+NAV_LOGO = "/static/images/logo.png"
 
 
 app.layout = html.Div([
-    html.Header(        
-            [html.Div([dcc.Link(html.Img(src=APP_LOGO, id='logo-icon'), href='/')]),
-            html.Div("Research Groups Analytics Dashboard", className="rightOptions"),
+    html.Header(
+        [
+            html.Nav(
+                html.Div(
+                    [
+                        html.A(
+                            [html.Img(src=NAV_LOGO), html.Span("ScienLac")],
+                            href='/',
+                            className='unified-brand',
+                        ),
+                        html.Div(
+                            [
+                                html.A("Inicio", href='/'),
+                                html.A("Extractor", href='/scienti/'),
+                                html.A("Scopus", href='/scopus/'),
+                                html.A("Dashboard", href='/dashboard/', className='active'),
+                            ],
+                            className='unified-links',
+                        ),
+                    ],
+                    className='unified-nav-inner',
+                ),
+                className='dash-unified-nav',
+            ),
+            html.Div(
+                [
+            html.Div([dcc.Link(html.Img(src=APP_LOGO, id='logo-icon'), href=dash_href('/'))]),
+            html.Div("ScienLac", className="rightOptions"),
             html.Div([
                 html.Ul([
                     html.Li([
-                        dcc.Link("Home", href='/', className='nav-link'),
+                        dcc.Link("Explorar datos", href=dash_href('/exploration'), className='nav-link'),
                     ], className='nav-item'),
                     html.Li([
-                        dcc.Link("Explorar datos", href='/exploration', className='nav-link'),
+                        dcc.Link("Análisis GrupLAC", href=dash_href('/scienti'), className='nav-link'),
                     ], className='nav-item'),
                     html.Li([
-                        dcc.Link("GrupLAC", href='/scienti', className='nav-link'),
-                    ], className='nav-item'),
-                    html.Li([
-                        dcc.Link("Scopus", href='/scopus', className='nav-link')
+                        dcc.Link("Análisis Scopus", href=dash_href('/scopus'), className='nav-link')
                     ], className='nav-item')
                 ], className='navbar-nav mr-auto')
             ], className='headerRight'),
             html.Div([
-                html.Img(src='/assets/img/info.png',id='info-icon'),  
+                html.Img(src='assets/img/info.png',id='info-icon'),  
                 html.Aside([
                     html.Div([
                         # Información sobre el dash
@@ -75,7 +109,7 @@ app.layout = html.Div([
                         html.P([html.Span('Citaciones por producto: ', style={'font-weight': 'bold'}),'Promedio de citas que ha recibido una entidad hasta la fecha por cada salida. Una entidad puede ser una institución, un grupo de investigación o un investigador.'],style={"text-align": "justify"}),
                         html.Hr(),
                         html.H3('Herramientas para manipulación de gráficas'),
-                        html.Img(src='./assets/img/options_graph.png', id='options_graph',style={'width':'auto', "height":'35rem', "position":"static","margin-bottom":"6rem","margin-left":"auto","margin-right":"auto", "display":"grid"}),
+                        html.Img(src='assets/img/options_graph.png', id='options_graph',style={'width':'auto', "height":'35rem', "position":"static","margin-bottom":"6rem","margin-left":"auto","margin-right":"auto", "display":"grid"}),
                         # html.P('1. Descargar gráfica en formato PNG.',style={"text-align": "left"}),
                         # html.P('2. Realizar zoom selectivo a la gráfica.',style={"text-align": "left"}),
                         # html.P('3. Mover la gráfica.',style={"text-align": "left"}),
@@ -89,8 +123,12 @@ app.layout = html.Div([
                     ],className='asideMenu-content')
                 ], className='asideMenu')
                 ], className='asideMenuActivator'),
-        ], className='row'
-    ) 
+                ],
+                className='dash-mainnav row',
+            ),
+        ],
+        className='dashboard-header',
+    )
     #Here in main contet will be displayed all the different pages
     ,html.Main(
        id='main-content',
@@ -113,17 +151,20 @@ app.layout = html.Div([
 #This callback controls the paths to show every module
 @app.callback(
     Output('main-content','children'),
-    [Input('url', 'pathname')]
-, prevent_initial_call=True)
+    [Input('url', 'pathname')])
 def loadpage(path_route):
     """
     Input: route in the path
     output: page to render
     """
-    
-    if path_route == '/'  :
-        return homepage.layout
-    elif path_route == '/exploration':
+    path_route = path_route or '/'
+    if DASH_BASE_PATH:
+        if path_route == DASH_BASE_PATH:
+            path_route = '/'
+        elif path_route.startswith(f'{DASH_BASE_PATH}/'):
+            path_route = path_route[len(DASH_BASE_PATH):]
+
+    if path_route == '/' or path_route == '/exploration':
         return explorer.layout
     elif path_route == '/scienti':
         return scienti.layout

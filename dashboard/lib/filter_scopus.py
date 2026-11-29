@@ -35,6 +35,9 @@ import os
 import pathlib
 import uuid
 
+DASHBOARD_DIR = pathlib.Path(__file__).resolve().parent.parent
+network_temp_dir = DASHBOARD_DIR / 'assets' / 'img' / 'network_temp'
+
 
 opciones_grupo_scopus_aux=[]
 scopus_productos['nombre_grupo'].dropna().str.split(';').apply(lambda x: opciones_grupo_scopus_aux.extend(x)) #variable para opciones del filtro de grupo
@@ -527,9 +530,9 @@ def collaboration_network(grupo_nombre,elemento='Todos'):
     plt.xlim(l-0.07,r+0.07)
     plt.ylim(b,t+0.15)
     plt.close(fig)
-    path = pathlib.Path('./assets/img/network_temp/').resolve() # Figures out the absolute path for you in case your working directory moves around.
+    network_temp_dir.mkdir(parents=True, exist_ok=True)
     network_image = str(uuid.uuid4())+".PNG"
-    fig.savefig(os.path.join(path, network_image), bbox_inches='tight', pad_inches=0.0)  #DEFINIR DIRECTORIO
+    fig.savefig(os.path.join(network_temp_dir, network_image), bbox_inches='tight', pad_inches=0.0)  #DEFINIR DIRECTORIO
     return network_image
 ###############GRAFICAS GENERAL
 

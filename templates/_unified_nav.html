@@ -1,10 +1,14 @@
 {% if config.UNIFIED_INTERFACE %}
 <style>
+    html {
+        scrollbar-gutter: stable;
+    }
     .unified-nav {
         position: sticky;
         top: 0;
         z-index: 1050;
         color: #e8eef7;
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background: #0d1b2e;
         box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
     }
@@ -14,15 +18,17 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px 18px;
-        max-width: 90rem;
+        max-width: 1440px;
+        height: 44px;
         margin: 0 auto;
-        padding: 8px 20px;
+        padding: 0 20px;
     }
     .unified-brand {
         display: flex;
         align-items: center;
         gap: 10px;
         color: #fff;
+        font-size: 14px;
         font-weight: 700;
         text-decoration: none;
     }
@@ -39,18 +45,25 @@
         gap: 4px;
     }
     .unified-links a {
-        padding: 8px 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 104px;
+        height: 34px;
+        padding: 0 10px;
         border-radius: 8px;
         color: #c7d4e8;
         font-size: 14px;
         font-weight: 600;
+        text-align: center;
+        white-space: nowrap;
         text-decoration: none;
-        transition: background-color .15s ease, color .15s ease, transform .15s ease;
+        transition: background-color .15s ease, color .15s ease;
     }
     .unified-links a:hover {
         color: #fff;
         background: rgba(255, 255, 255, .1);
-        transform: translateY(-1px);
     }
     .unified-links a.active {
         color: #0d1b2e;
@@ -84,9 +97,9 @@
         100% { width: 92%; }
     }
     @media (max-width: 640px) {
-        .unified-nav-inner { padding: 8px 10px; }
+        .unified-nav-inner { padding: 0 10px; }
         .unified-brand span { display: none; }
-        .unified-links a { padding: 7px 9px; font-size: 13px; }
+        .unified-links a { width: 88px; height: 32px; padding: 0 6px; font-size: 13px; }
     }
 </style>
 
@@ -94,17 +107,18 @@
     <div class="unified-nav-inner">
         <a class="unified-brand" href="/">
             <img src="/static/images/logo.png" alt="">
-            <span>Extractor Scienti / Scopus</span>
+            <span>ScienLac</span>
         </a>
         <div class="unified-links">
             <a href="/" class="{{ 'active' if unified_active_page == 'home' else '' }}"
                {% if unified_active_page == 'home' %}aria-current="page"{% endif %}>Inicio</a>
             <a href="/scienti/" class="{{ 'active' if unified_active_page == 'scienti' else '' }}"
-               {% if unified_active_page == 'scienti' %}aria-current="page"{% endif %}>Scienti</a>
+               {% if unified_active_page == 'scienti' %}aria-current="page"{% endif %}>Extractor</a>
             <a href="/scopus/" class="{{ 'active' if unified_active_page == 'scopus' else '' }}"
                {% if unified_active_page == 'scopus' %}aria-current="page"{% endif %}>Scopus</a>
-            <a href="{{ unified_dashboard_url or '#' }}" target="_blank" rel="noopener"
-               class="dashboard-link">Dashboard</a>
+            <a href="/dashboard/"
+               class="dashboard-link {{ 'active' if unified_active_page == 'dashboard' else '' }}"
+               {% if unified_active_page == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
         </div>
     </div>
 </nav>

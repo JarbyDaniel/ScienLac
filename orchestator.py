@@ -25,11 +25,11 @@ PREPROCESSED_DIR = DATA_DIR / "preprocessed_data"
 EXTRACTED_DIR = DATA_DIR / "extracted_data"
 SCOPUS_KEY_FILE = ROOT / "scopus" / "key.txt"
 
-SERVICE_ORDER = ("dashboard", "extractor")
+SERVICE_ORDER = ("extractor",)
 SERVICE_ALIASES = {
-    "dashboard": "dashboard",
-    "dash": "dashboard",
     "extractor": "extractor",
+    "dashboard": "extractor",
+    "dash": "extractor",
     "interfaz": "extractor",
     "unificado": "extractor",
     "scienti": "extractor",
@@ -76,19 +76,10 @@ class Service:
 
 
 def build_services() -> Dict[str, Service]:
-    dashboard_cwd = ROOT / "dashboard"
     return {
-        "dashboard": Service(
-            key="dashboard",
-            description="Dashboard Dash",
-            script=dashboard_cwd / "index.py",
-            cwd=dashboard_cwd,
-            port=_env_int("DASH_PORT", 8051),
-            extra_env={"DASH_PORT": str(_env_int("DASH_PORT", 8051))},
-        ),
         "extractor": Service(
             key="extractor",
-            description="Interfaz unificada Scienti/Scopus",
+            description="Interfaz unificada Scienti/Scopus/Dashboard",
             script=ROOT / "interfaz_unificada.py",
             cwd=ROOT,
             port=_env_int("EXTRACTOR_PORT", 5000),
@@ -418,7 +409,7 @@ def _add_service_options(parser: argparse.ArgumentParser) -> None:
         "services",
         nargs="*",
         metavar="SERVICIO",
-        help="dashboard o extractor (interfaz Scienti/Scopus). Vacio = todos.",
+        help="extractor (incluye Scienti, Scopus y dashboard).",
     )
     parser.add_argument(
         "--no-restart",
@@ -451,9 +442,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command")
 
     for name, aliases, help_text in (
-        ("up", ["start", "serve"], "Inicia los servicios web y los supervisa."),
-        ("dashboard", [], "Inicia solo el dashboard."),
-        ("extractor", [], "Inicia solo la interfaz unificada Scienti/Scopus."),
+        ("up", ["start", "serve"], "Inicia la interfaz unificada y la supervisa."),
+        ("extractor", [], "Inicia solo la interfaz unificada Scienti/Scopus/Dashboard."),
     ):
         sub = subparsers.add_parser(name, aliases=aliases, help=help_text)
         _add_service_options(sub)
@@ -500,7 +490,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             wait_db=not getattr(args, "no_db_wait", False),
             db_timeout=getattr(args, "db_timeout", _env_int("DB_WAIT_TIMEOUT", 60)),
         )
-    if command in ("dashboard", "extractor"):
+    if command == "extractor":
         return _supervise(
             _select_services([command]),
             restart=not getattr(args, "no_restart", False),
