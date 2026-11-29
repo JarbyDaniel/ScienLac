@@ -87,7 +87,6 @@ app.layout = html.Div([
                     html.Div([
                         # Información sobre el dash
                         html.H1('Instrucciones'),
-                        dcc.Link("Link video introductorio", href='https://youtu.be/tdp8FPcWMco',target="_blank", style={"color":"#1970eb"}),
                         html.Hr(),
                         html.H3('Sección explorador de datos'),
                         html.P('Utilice el filtro de exploración de datos para seleccionar la fuente de los datos. Luego, elija el producto que desea analizar y aplique el filtro haciendo clic en el botón "Filtrar". Si desea realizar un filtrado más detallado, elija la característica del producto y su valor.',style={"text-align": "justify"}),
