@@ -39,7 +39,7 @@ def render_content(tab):
                         is_open=False,
                     ),
                     html.H1(children="Indicadores para grupos de investigación: ", id="indicators_group", className="group_graph_info"),
-                    html.H1(children="Por favor selecciones elementos a filtrar",id="products_element_group", className="group_graph_info"),
+                    html.H1(children="Por favor seleccione elementos a filtrar",id="products_element_group", className="group_graph_info"),
                     html.Div([
                         html.Div([html.H1("Consistencia", style={'fontSize':'1.3rem'}),html.P(children='0', id='kpi-1',className='badge')], id='kpi_1_all',className='score-card'),
                         html.Div([html.H1("PPA", style={'fontSize':'1.3rem'}),html.P(children='0', id='kpi-2',className='badge')], id='kpi_2_all', className='score-card'),

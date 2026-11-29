@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start and supervise the ScienLac web application."""
+"""Inicia y supervisa la aplicación web ScienLac."""
 
 import argparse
 import os

@@ -3,11 +3,11 @@ from urllib.parse import quote_plus
 
 
 def database_url(default_db, url_env=None, db_env=None):
-    """Build a PostgreSQL URL from environment variables.
+    """Construye una URL de PostgreSQL a partir de variables de entorno.
 
-    A full URL in ``<url_env>`` (for example ``CVLAC_DATABASE_URL``) takes
-    precedence. Otherwise DB_HOST/DB_PORT/DB_USER/DB_PASSWORD are used, with
-    the original local defaults as fallback.
+    Una URL completa en ``<url_env>`` (por ejemplo ``CVLAC_DATABASE_URL``)
+    tiene prioridad. De lo contrario se usan DB_HOST/DB_PORT/DB_USER/
+    DB_PASSWORD, con los valores locales originales como respaldo.
     """
     if url_env:
         explicit = os.getenv(url_env)

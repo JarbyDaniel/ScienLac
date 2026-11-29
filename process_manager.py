@@ -10,22 +10,22 @@ from pathlib import Path
 
 JOBS = {
     "extract": {
-        "label": "Extracción masiva",
-        "description": "Ejecuta main.py: CvLAC, GrupLAC y Scopus. Recrea las tablas de las bases de datos.",
+        "label": "Descargar datos",
+        "description": "Descarga información de CvLAC, GrupLAC y Scopus. Recrea las bases de datos.",
         "requires_scopus": True,
         "needs_restart": False,
         "steps": [{"label": "main.py", "script": "main.py"}],
     },
     "preprocess": {
-        "label": "Preprocesamiento",
-        "description": "Ejecuta preprocessing.py sobre las bases de datos.",
+        "label": "Preparar datos",
+        "description": "Limpia y prepara la información para mostrarla en el dashboard.",
         "requires_scopus": False,
         "needs_restart": True,
         "steps": [{"label": "preprocessing.py", "script": "preprocessing.py"}],
     },
     "pipeline": {
-        "label": "Pipeline completo",
-        "description": "Ejecuta la extracción (recrea las bases) y luego el preprocesamiento.",
+        "label": "Actualizar todo",
+        "description": "Descarga la información y la prepara en un solo paso.",
         "requires_scopus": True,
         "needs_restart": True,
         "steps": [

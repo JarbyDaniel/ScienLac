@@ -1,32 +1,54 @@
 ![logo_ScienGroup](https://github.com/JarbyDaniel/ResearchGroupsDashboard/assets/61321403/8a5a4539-cc4d-4e00-a50e-179eb20ca3c8)
 
 
-# Research Group Analitycs Dashboard
+# ScienLac - Panel de Análisis de Grupos de Investigación
 
-Scientific software for the analysis and bibliometric visualization of the scientific production of research groups in the Department of Cauca.
+Programa científico para el análisis y la visualización bibliométrica de la producción científica de grupos de investigación del departamento del Cauca.
 
-It has the following main features:
-- Extracts data of researchers and research groups from CvLAC, GrupLAC and Scopus platforms, in bulk or on demand.
-- Search and elimination of duplicate documents.
-- Data preprocessing.
-- Data matching between GrupLAC and Scopus.
-- Different data visualization graphics.
-- Collaboration networks.
-- Graphical user interfaces.
+Características principales:
+- Extrae datos de investigadores y grupos de investigación desde CvLAC, GrupLAC y Scopus, de forma masiva o bajo demanda.
+- Busca y elimina documentos duplicados.
+- Preprocesa los datos.
+- Empareja los datos de GrupLAC y Scopus.
+- Genera gráficas para la visualización de los datos.
+- Construye redes de colaboración.
+- Incluye interfaces gráficas de usuario.
 
-Instructional video: https://youtu.be/tdp8FPcWMco
+Video instructivo: https://youtu.be/tdp8FPcWMco
 
 ---
 
-## Installation
-> [!IMPORTANT]
-> ***This version runs on Python 3.15 and requires [PostgreSQL 19](https://www.postgresql.org/download/).*** *If you want to use a graphical tool to manage PostgreSQL it is recommended to install [PgAdmin 4.](https://www.pgadmin.org/download/)*
+## Instalación rápida (sin conocimientos técnicos)
 
-To install the project, perform a clone of the latest version of the repository by running the following command git:
+1. Instale **Docker Desktop** una sola vez:
+   https://www.docker.com/products/docker-desktop/
+2. Abra Docker Desktop y espere a que indique que está funcionando.
+3. Haga doble clic en el iniciador de su sistema:
+   - Windows: `Iniciar_ScienLac.bat`
+   - Mac: `Iniciar_ScienLac.command`
+   - Linux: `Iniciar_ScienLac.sh`
+
+ScienLac abrirá el navegador automáticamente en
+http://localhost:5000. La primera vez puede tardar varios minutos; las
+siguientes veces será más rápido.
+
+No necesita instalar Python, PostgreSQL ni usar la terminal. Los datos de
+ejemplo ya están incluidos. Para detenerlo, use `Detener_ScienLac` del mismo
+sistema operativo. La guía completa está en [LEEME.txt](LEEME.txt).
+
+---
+
+## Instalación manual (opcional)
+> **Importante:**
+> ***Esta versión funciona con Python 3.15 y requiere [PostgreSQL 19](https://www.postgresql.org/download/).*** *Si desea usar una herramienta gráfica para administrar PostgreSQL, se recomienda instalar [PgAdmin 4](https://www.pgadmin.org/download/).*
+
+Para instalar el proyecto, clone la versión más reciente del repositorio ejecutando el siguiente comando:
+
 ```bash
     git clone https://github.com/JarbyDaniel/ResearchGroupsDashboard.git
 ```
-Inside the generated folder, run the following command to install the necessary libraries:
+
+Dentro de la carpeta generada, instale las librerías necesarias:
 
 ```bash
     pip install -r requirements.txt
@@ -36,156 +58,190 @@ Inside the generated folder, run the following command to install the necessary 
 
 ## Docker
 
-The whole stack (PostgreSQL 19 + one unified web interface on Python 3.15 that
-includes the extractors and the dashboard) can be started with Docker Compose.
-The databases are created from the dumps in [BD/](BD/) the first time the
-volume is initialized.
+Todo el conjunto de servicios (PostgreSQL 19 y una interfaz web unificada sobre Python 3.15
+que incluye los extractores y el panel de análisis) se puede iniciar con Docker
+Compose. Las bases de datos se crean a partir de los respaldos de [BD/](BD/) la
+primera vez que se inicializa el volumen.
 
-> [!NOTE]
-> If you are upgrading an existing deployment from PostgreSQL 15, the old
-> database volume is not compatible with PostgreSQL 19. Run
-> `docker compose down -v` to recreate it from the dumps, or migrate it with
-> `pg_upgrade` before starting the new version.
+> **Nota:**
+> Si actualiza una instalación existente desde PostgreSQL 15, el volumen de base
+> de datos anterior no es compatible con PostgreSQL 19. Ejecute
+> `docker compose down -v` para recrearlo desde los respaldos, o migre los datos
+> con `pg_upgrade` antes de iniciar la nueva versión.
 
 ```bash
     cp .env.example .env
     docker compose up --build -d
 ```
 
-Services:
+Servicios:
 
-| Service | URL | Description |
+| Servicio | URL | Descripción |
 | --- | --- | --- |
-| Main menu | http://localhost:5000 | Entry point for the whole application |
-| Scienti | http://localhost:5000/scienti/ | CvLAC/GrupLAC extractor |
-| Scopus | http://localhost:5000/scopus/ | Scopus extractor |
-| Dashboard | http://localhost:5000/dashboard/ | Dash dashboard |
-| PostgreSQL | localhost:5433 | User `postgres`, password `admin` |
+| Menú principal | http://localhost:5000 | Punto de entrada de toda la aplicación |
+| Scienti | http://localhost:5000/scienti/ | Extractor de CvLAC/GrupLAC |
+| Scopus | http://localhost:5000/scopus/ | Extractor de Scopus |
+| Panel | http://localhost:5000/dashboard/ | Panel de análisis bibliométrico |
+| PostgreSQL | localhost:5433 | Usuario `postgres`, contraseña `admin` |
 
-Data generated by extraction/preprocessing is kept in the
-`scienlac_dashboard_data` volume. To start from scratch (including databases):
+Los datos generados por la extracción y el preprocesamiento se guardan en el
+volumen `scienlac_dashboard_data`. Para empezar desde cero, incluidas las bases
+de datos:
 
 ```bash
     docker compose down -v
 ```
 
-For Scopus credentials, set `SCOPUS_API_KEY` and `SCOPUS_INST_TOKEN` in `.env`
-(or create `scopus/key.txt` when running without Docker).
+Para las credenciales de Scopus, defina `SCOPUS_API_KEY` y
+`SCOPUS_INST_TOKEN` en `.env` (o cree `scopus/key.txt` si ejecuta el proyecto
+sin Docker).
 
-## Orchestrator
+## Orquestador
 
-`orchestator.py` only starts and supervises the unified application:
+`orchestator.py` solo inicia y supervisa la aplicación unificada:
 
 ```bash
     python orchestator.py
 ```
 
-Options: `--no-restart`, `--no-seed`, `--no-db-wait` and `--db-timeout`.
-Extraction and preprocessing are not run from the orchestrator; they are
-launched from the main menu.
+Opciones: `--no-restart`, `--no-seed`, `--no-db-wait` y `--db-timeout`.
+La extracción y el preprocesamiento no se ejecutan desde el orquestador; se
+inician desde el menú principal.
 
-### Running processes from the home page
+### Ejecución de procesos desde la página de inicio
 
-The main menu includes a **Procesos de datos** panel to run, without using the
-terminal:
+El menú principal incluye el panel **Procesos de datos** para ejecutar, sin usar
+la terminal:
 
-- Bulk extraction (`main.py`).
-- Preprocessing (`preprocessing.py`).
-- Full pipeline (extraction + preprocessing).
+- **Descargar datos** (`main.py`).
+- **Preparar datos** (`preprocessing.py`).
+- **Actualizar todo** (extracción + preprocesamiento).
 
-Scopus credentials can be entered for a single run (they are not stored) or
-configured in `.env`. The panel shows live status and logs, allows stopping the
-job, and after preprocessing offers a button to restart the interface so the
-dashboard loads the new CSV files.
+Las credenciales de Scopus se pueden ingresar para una ejecución puntual (no se
+guardan) o configurar en `.env`. El panel muestra el estado y los registros en
+vivo, permite detener el proceso y, después del preprocesamiento, ofrece un
+botón para reiniciar la interfaz y cargar los nuevos archivos CSV en el panel.
 
-Inside Docker the same interface is used; `docker compose logs -f app` shows
-the application logs.
+Dentro de Docker se usa la misma interfaz; `docker compose logs -f app` muestra
+los registros de la aplicación.
 
-Database connection can be configured with `DB_HOST`, `DB_PORT`, `DB_USER`,
-`DB_PASSWORD` and `CVLAC_DATABASE_URL` / `GRUPLAC_DATABASE_URL` /
-`SCOPUS_DATABASE_URL` (or `CVLAC_DB`, `GRUPLAC_DB`, `SCOPUS_DB`). When running
-the orchestrator on the host against the Docker database use
+La conexión a la base de datos se puede configurar con `DB_HOST`, `DB_PORT`,
+`DB_USER`, `DB_PASSWORD` y `CVLAC_DATABASE_URL` / `GRUPLAC_DATABASE_URL` /
+`SCOPUS_DATABASE_URL` (o `CVLAC_DB`, `GRUPLAC_DB`, `SCOPUS_DB`). Si ejecuta el
+orquestador en el equipo anfitrión contra la base de datos de Docker, use
 `DB_HOST=localhost DB_PORT=5433`.
 
 ---
 
-## Content
-- Database for CvLAC, GrupLAC and Scopus.
-- GrupLAC and CvLAC data extractor.
-- Scopus data extractor.
-- Dashboard (Analysis board).
+## Contenido
+- Base de datos para CvLAC, GrupLAC y Scopus.
+- Extractor de datos de GrupLAC y CvLAC.
+- Extractor de datos de Scopus.
+- Panel de análisis bibliométrico.
 
-## Database for CvLAC, GrupLAC and Scopus.
+## Base de datos para CvLAC, GrupLAC y Scopus
 
-The files generated in the extraction of data used in the dashboard are stored in the directory [dashboard/assets/data/](dashboard/assets/data/)`.
+Los archivos generados durante la extracción de datos usados por el panel se
+guardan en el directorio [dashboard/assets/data/](dashboard/assets/data/).
 
+Además, las bases de datos de la información extraída de forma masiva para el
+departamento del Cauca en CvLAC, GrupLAC y Scopus están disponibles en el
+directorio [BD/](BD/).
 
-In addition, the databases of the information massively extracted for the Department of Cauca in Cvlac, GrupLAC and Scopus are available in the following directory [BD/](BD/).
+## Extractor de datos de GrupLAC y CvLAC
 
-## GrupLAC and CvLAC data extractor.
+Esta herramienta extrae datos de las aplicaciones CvLAC y GrupLAC, pertenecientes
+al sistema Scienti de Colombia. Para usarla, ingrese el enlace del CvLAC o
+GrupLAC de interés y la plataforma extraerá la información pública disponible en
+el sistema.
 
-This tool extracts data from the CvLAC and GrupLAC applications belonging to the Scienti system in Colombia. To use this tool, it is required to enter the link of the CvLAC or GrupLAC of interest and the platform will extract the public information available in the system.
-It is recommended that any person using this tool carefully read the [privacy policy and terms of use](https://minciencias.gov.co/ciudadano/terminosycondiciones-datospersonales) defined by MinCiencias, which establishes guidelines and standards for the ethical use of data.
+Se recomienda que cualquier persona que utilice esta herramienta lea
+detenidamente la [política de privacidad y los términos de uso](https://minciencias.gov.co/ciudadano/terminosycondiciones-datospersonales)
+definidos por MinCiencias, que establecen las pautas y normas para el uso ético
+de los datos.
 
-## Scopus data extractor.
+## Extractor de datos de Scopus
 
-This tool extracts data from the Scopus platform. This requires the registration of an Apikey provided by Scopus and a token endorsed by the institution.
+Esta herramienta extrae datos de la plataforma Scopus. Requiere el registro de
+una clave API (Apikey) suministrada por Scopus y un token avalado por la
+institución.
 
-> [!NOTE]
-> To perform mass data extraction, place a text file named key.txt in the [scopus/](scopus/) directory. In the first line of this file, enter the Apikey, and in the next line, enter the corresponding Token.
+> **Nota:**
+> Para realizar extracción masiva de datos, cree un archivo de texto llamado
+> `key.txt` en el directorio [scopus/](scopus/). En la primera línea escriba la
+> Apikey y en la siguiente el Token correspondiente.
 
-## Dashboard
+## Panel de análisis
 
-A section called "Explore data" is integrated with the objective of inspecting the data previously obtained and preprocessed by means of the extraction systems, additionally two sections are integrated for the analysis and visualization of the data coming from GrupLAC and Scopus. The dashboard is part of a scientific project for bibliometric analysis and visualization of research groups in the Department of Cauca, developed by Jarby Daniel Salazar Galindez and Edison Alexander Mosquera Perdomo. The dashboard seeks to be an assistant for the actors of the Regional System of Science, Technology and Innovation of Cauca.
+El panel integra una sección llamada "Explorar datos" para inspeccionar los datos
+obtenidos y preprocesados por los sistemas de extracción; además, integra dos
+secciones para el análisis y la visualización de los datos provenientes de
+GrupLAC y Scopus. El panel hace parte de un proyecto científico para el análisis
+y la visualización bibliométrica de grupos de investigación del departamento del
+Cauca, desarrollado por Jarby Daniel Salazar Galindez y Edison Alexander Mosquera
+Perdomo. El panel busca ser un asistente para los actores del Sistema Regional de
+Ciencia, Tecnología e Innovación del Cauca.
 
 ---
 
-## Instructions for running the project
+## Instrucciones para ejecutar el proyecto
 
-Start the application with the orchestrator:
+Inicie la aplicación con el orquestador:
 
 ```bash
     python orchestator.py
 ```
 
-Open `127.0.0.1:5000` for the main menu. From **Inicio > Procesos de datos**
-you can run the bulk extraction (`main.py`), the preprocessing
-(`preprocessing.py`) or the full pipeline. The same menu provides access to the
-CvLAC/GrupLAC extractor, the Scopus extractor and the dashboard.
+Abra `127.0.0.1:5000` para acceder al menú principal. Desde
+**Inicio > Procesos de datos** puede ejecutar la extracción masiva (`main.py`),
+el preprocesamiento (`preprocessing.py`) o el flujo completo. El mismo menú da
+acceso al extractor de CvLAC/GrupLAC, al extractor de Scopus y al panel de
+análisis.
 
-In Docker, start everything with `docker compose up --build -d` and use the
-same home page at `http://localhost:5000`.
+En Docker, inicie todo con `docker compose up --build -d` y use la misma página
+de inicio en `http://localhost:5000`.
 
 ---
 
-To verify the consistency between the extracted data and the data registered in the CvLAC and GrupLAC platforms, run the following command :
+Para verificar la consistencia entre los datos extraídos y los datos registrados
+en las plataformas CvLAC y GrupLAC, ejecute el siguiente comando:
 
 ```bash
   python testing_main.py
 ```
-Note that the verification is done with respect to the CSV files that you must generate manually, for this replace and follow the structure of the files for [CvLAC](cvlac/testing/testing_cvlac)  and [GrupLAC.](cvlac/testing/testing_gruplac)
+
+Tenga en cuenta que la verificación se realiza con respecto a los archivos CSV
+que debe generar manualmente. Para ello, reemplace y siga la estructura de los
+archivos de [CvLAC](cvlac/testing/testing_cvlac) y
+[GrupLAC](cvlac/testing/testing_gruplac).
 
 ---
 
-> [!NOTE]
-> To expand the use of the project to other departments of Colombia, use the [search for groups by department](https://scienti.minciencias.gov.co/ciencia-war/BusquedaGrupoXDepartamento.do) of Minciencias to choose the department of interest and replace the url used in line 83 of main.py file
+> **Nota:**
+> Para ampliar el uso del proyecto a otros departamentos de Colombia, use la
+> [búsqueda de grupos por departamento](https://scienti.minciencias.gov.co/ciencia-war/BusquedaGrupoXDepartamento.do)
+> de Minciencias para elegir el departamento de interés y reemplace la URL
+> utilizada en el archivo `main.py`.
 
-Example used for the Department of Cauca:
+Ejemplo usado para el departamento del Cauca:
+
 ```python
-[83] lista_gruplac=Extractor.get_gruplac_list('https://scienti.minciencias.gov.co/ciencia-war/busquedaGrupoXDepartamentoGrupo.do?codInst=&sglPais=COL&sgDepartamento=CA&maxRows=15&grupos_tr_=true&grupos_p_=1&grupos_mr_=130')    
+lista_gruplac=Extractor.get_gruplac_list('https://scienti.minciencias.gov.co/ciencia-war/busquedaGrupoXDepartamentoGrupo.do?codInst=&sglPais=COL&sgDepartamento=CA&maxRows=15&grupos_tr_=true&grupos_p_=1&grupos_mr_=130')
 ```
----
-
-> [!WARNING]
->*Due to the large volume of data used, to avoid cache problems it is recommended to deploy the project from a private browser.*
 
 ---
 
-## Authors
+> **Advertencia:**
+> *Debido al gran volumen de datos utilizado, para evitar problemas de caché se
+> recomienda desplegar el proyecto desde una ventana privada del navegador.*
+
+---
+
+## Autores
 
 - [Jarby Daniel Salazar Galindez](https://www.github.com/jarbydaniel)
 - [Edison Alexander Mosquera Perdomo](https://www.github.com/alexper11)
 
-## License
+## Licencia
 
 [MIT](https://choosealicense.com/licenses/mit/)

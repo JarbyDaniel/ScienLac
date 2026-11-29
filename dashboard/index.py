@@ -51,7 +51,7 @@ app.layout = html.Div([
                                 html.A("Inicio", href='/'),
                                 html.A("Extractor", href='/scienti/'),
                                 html.A("Scopus", href='/scopus/'),
-                                html.A("Dashboard", href='/dashboard/', className='active'),
+                                html.A("Panel", href='/dashboard/', className='active'),
                             ],
                             className='unified-links',
                         ),
@@ -65,7 +65,7 @@ app.layout = html.Div([
                     [
             html.Div([dcc.Link(html.Img(src=APP_LOGO, id='logo-icon'), href=dash_href('/'))]),
             html.Div([
-                html.Span("Dashboard", className="dashboard-eyebrow"),
+                html.Span("Panel", className="dashboard-eyebrow"),
                 html.Span("ScienLac", className="dashboard-title"),
             ], className="rightOptions"),
             html.Div([
@@ -143,7 +143,7 @@ app.layout = html.Div([
     html.Footer(
          [
              html.H2(
-                 "Dashboard para el análisis de la producción científica"
+                 "Panel para el análisis de la producción científica"
              )
          ],
        id='footer',

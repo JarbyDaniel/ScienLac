@@ -1,0 +1,87 @@
+SCIENLAC - GUÍA RÁPIDA
+======================
+
+ScienLac ya incluye los datos y todo lo necesario para funcionar.
+No necesita instalar Python, PostgreSQL ni programas adicionales.
+
+
+PASO 1: INSTALAR DOCKER DESKTOP (SOLO LA PRIMERA VEZ)
+-----------------------------------------------------
+1. Abra esta página en su navegador:
+   https://www.docker.com/products/docker-desktop/
+
+2. Descargue e instale Docker Desktop para su sistema
+   (Windows, Mac o Linux).
+
+3. Abra Docker Desktop y espere hasta que indique que está
+   funcionando correctamente (en ejecución).
+
+
+PASO 2: INICIAR SCIENLAC
+------------------------
+Haga doble clic en el archivo correspondiente a su sistema:
+
+  Windows:  Iniciar_ScienLac.bat
+  Mac:      Iniciar_ScienLac.command
+  Linux:    Iniciar_ScienLac.sh
+
+La primera vez puede tardar varios minutos porque descarga y
+prepara los componentes. Las siguientes veces será mucho más rápido.
+No cierre la ventana mientras se está preparando.
+
+Cuando termine, se abrirá automáticamente el navegador en:
+
+  http://localhost:5000
+
+
+PASO 3: USAR SCIENLAC
+---------------------
+En la página principal encontrará:
+
+  - Extractor: descarga datos de CvLAC, GrupLAC y Scopus.
+  - Scopus:    consulta autores y productos de Scopus.
+  - Panel:     visualiza gráficos, indicadores y datos.
+  - Procesos de datos: actualiza la información desde la misma página.
+
+Para comenzar rápidamente, abra "Panel".
+Para actualizar los datos, use "Procesos de datos", pulse
+"Actualizar todo" y luego "Reiniciar interfaz" cuando termine.
+
+
+CÓMO DETENER SCIENLAC
+---------------------
+Haga doble clic en:
+
+  Windows:  Detener_ScienLac.bat
+  Mac:      Detener_ScienLac.command
+  Linux:    Detener_ScienLac.sh
+
+Sus datos y resultados se conservan para la próxima vez.
+
+
+PREGUNTAS FRECUENTES
+--------------------
+- No se abre Docker:
+  Abra Docker Desktop y espere a que esté listo. Después vuelva a
+  ejecutar Iniciar_ScienLac.
+
+- El navegador no se abre automáticamente:
+  Abra manualmente http://localhost:5000
+
+- Se cerró la ventana negra:
+  Es normal. ScienLac sigue ejecutándose en segundo plano.
+
+- Quiero usar Scopus:
+  Necesita un Apikey y un Token de Scopus. Puede ingresarlos en
+  Inicio > Procesos de datos.
+
+- Quiero empezar de cero:
+  Ejecute Detener_ScienLac y luego Iniciar_ScienLac. Si desea borrar
+  también los datos guardados, abra una terminal en esta carpeta y
+  ejecute: docker compose down -v
+
+
+IMPORTANTE
+----------
+La primera instalación requiere conexión a Internet para descargar
+Docker y los componentes de ScienLac.

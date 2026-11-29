@@ -341,9 +341,9 @@ def bar_all_scopus(grupo): #retorna dos graficas, recibe codigo de grupo
 def tree_author_all_scopus(data,elemento='Todos'): #sólo para aquellos elementos con la columna 'autores' existente, se filtra a top 30 si hay mas
     warnings.filterwarnings(action='ignore', category=FutureWarning)#################
     if elemento=='Todos':
-        top_label="Top Autores: Todos los Productos"
+        top_label="Principales autores: Todos los Productos"
     else:
-        top_label="Top Autores: "+elemento
+        top_label="Principales autores: "+elemento
     dataset_autores=data[['idgruplac','autores']].copy()
     dataset_autores['autores']=dataset_autores['autores'].str.split(';')
     dataset_autores=dataset_autores.explode('autores')

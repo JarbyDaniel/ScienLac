@@ -285,6 +285,58 @@
             font: 12px/1.5 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
             white-space: pre-wrap;
         }
+
+        .hub-help {
+            margin-top: 28px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .hub-help h2 {
+            margin: 0 0 16px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .hub-help-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .hub-help-item {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            margin-bottom: 10px;
+            border-radius: 50%;
+            color: #fff;
+            background: var(--blue);
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .hub-help-item h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+        .hub-help-item p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .hub-help-note {
+            margin: 16px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
         .hub-footer {
             padding: 0 20px 32px;
             color: var(--muted);
@@ -332,10 +384,10 @@
             </section>
 
             <section class="card" style="--accent: var(--green);">
-                <span class="badge">Dashboard</span>
-                <h2>Dashboard bibliométrico</h2>
+                <span class="badge">Panel</span>
+                <h2>Panel bibliométrico</h2>
                 <p>Visualice los datos extraidos y preprocesados en el tablero de análisis bibliométrico.</p>
-                <a class="button" href="/dashboard/">Abrir dashboard</a>
+                <a class="button" href="/dashboard/">Abrir panel</a>
             </section>
         </div>
 
@@ -353,7 +405,7 @@
             </div>
 
             <details class="credentials">
-                <summary>Credenciales de Scopus para la extracción</summary>
+                <summary>Credenciales de Scopus (opcional)</summary>
                 <p>Opcional si ya están definidas en .env. Se usan solo para el proceso actual y no se guardan.</p>
                 <div class="credentials-grid">
                     <label>Apikey
@@ -386,6 +438,30 @@
                 </div>
                 <pre id="process-log">Los registros aparecerán aquí.</pre>
             </div>
+        </section>
+
+        <section class="hub-help">
+            <h2>¿Cómo empezar?</h2>
+            <div class="hub-help-grid">
+                <div class="hub-help-item">
+                    <span class="step-number">1</span>
+                    <h3>Visualice</h3>
+                    <p>Abra el Panel para ver los datos que ya vienen incluidos.</p>
+                </div>
+                <div class="hub-help-item">
+                    <span class="step-number">2</span>
+                    <h3>Extraiga</h3>
+                    <p>Use Extractor o Scopus para incorporar nueva información.</p>
+                </div>
+                <div class="hub-help-item">
+                    <span class="step-number">3</span>
+                    <h3>Actualice</h3>
+                    <p>En Procesos de datos ejecute Actualizar todo y reinicie la interfaz.</p>
+                </div>
+            </div>
+            <p class="hub-help-note">
+                La guía rápida completa está en el archivo LEEME.txt de la carpeta del proyecto.
+            </p>
         </section>
     </main>
 

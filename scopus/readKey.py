@@ -1,8 +1,8 @@
-"""Read the Scopus credentials.
+"""Lee las credenciales de Scopus.
 
-The credentials can be provided with the SCOPUS_API_KEY and
-SCOPUS_INST_TOKEN environment variables, or in scopus/key.txt (first line:
-API KEY, second line: INST TOKEN).
+Las credenciales se pueden proporcionar con las variables de entorno
+SCOPUS_API_KEY y SCOPUS_INST_TOKEN, o en scopus/key.txt (primera línea:
+CLAVE API, segunda línea: TOKEN INSTITUCIONAL).
 """
 
 import os

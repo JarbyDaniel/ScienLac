@@ -364,7 +364,7 @@ def tree_author_element(data, elemento): #sólo para aquellos elementos con la c
     dataset_autores['autores']=dataset_autores['autores'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_autores['autores'].count()>30:
         dataset_autores=dataset_autores.iloc[:30]
-    fig = px.treemap(dataset_autores, path=[px.Constant("Top Autores"),'autores'], values='count', 
+    fig = px.treemap(dataset_autores, path=[px.Constant("Principales autores"),'autores'], values='count', 
                      custom_data=['percents'])
     fig.update_traces(root_color="white")
     fig.data[0].texttemplate = "%{label}<br>"+elemento+":%{value}<br>%{customdata:.2f}%"
@@ -462,7 +462,7 @@ def pie_editorial_element(datain): #solo para elementos con columna "editorial" 
                      names=data_aux['index'], color_discrete_sequence=px.colors.cyclical.Edge,
                      hole=.3,custom_data=['percents'])
     fig_pie.update_layout(title={
-               'text':"Publicaciones por Editoriales",
+               'text':"Publicaciones por editorial",
                #'xanchor':'center',
                #'x':0.5,
                #'yanchor':'top'
@@ -836,7 +836,7 @@ def pie_journal_element_general(datain,condition): #recibe dataset filtrado y oc
     data=datain.copy()
     data[condition]=data[condition].str.wrap(20,break_long_words=False).str.replace('\n','<br>')
     if condition=='editorial':
-        title_label="Publicaciones por Editoriales"
+        title_label="Publicaciones por editorial"
     else:
         title_label="Publicaciones en Revistas"
     if data[condition].value_counts().shape[0]>30:
@@ -888,7 +888,7 @@ def tree_author_element_general(data, elemento): #sólo para aquellos elementos 
     dataset_autores['autores']=dataset_autores['autores'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_autores['autores'].count()>30:
         dataset_autores=dataset_autores.iloc[:30]
-    fig = px.treemap(dataset_autores, path=[px.Constant("Top Autores"),'autores'], values='count', 
+    fig = px.treemap(dataset_autores, path=[px.Constant("Principales autores"),'autores'], values='count', 
                      custom_data=['percents'])
     fig.update_traces(root_color="white")
     fig.data[0].texttemplate = "%{label}<br>"+elemento+":%{value}<br>%{customdata:.2f}%"
