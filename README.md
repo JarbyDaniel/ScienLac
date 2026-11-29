@@ -3,7 +3,7 @@
 
 # Research Group Analitycs Dashboard
 
-Software for the analysis and bibliometric visualization of the scientific production of research groups in the Department of Cauca.
+Scientific software for the analysis and bibliometric visualization of the scientific production of research groups in the Department of Cauca.
 
 It has the following main features:
 - Extracts data of researchers and research groups from CvLAC, GrupLAC and Scopus platforms, in bulk or on demand.
@@ -127,7 +127,7 @@ This tool extracts data from the Scopus platform. This requires the registration
 
 ## Dashboard
 
-A section called "Explore data" is integrated with the objective of inspecting the data previously obtained and preprocessed by means of the extraction systems, additionally two sections are integrated for the analysis and visualization of the data coming from GrupLAC and Scopus. The dashboard is developed within the framework of the degree work entitled "Dashboard for bibliometric analysis and visualization within the scope of research groups in the department of Cauca" developed at the University of Cauca by students Edison Alexander Mosquera Perdomo and Jarby Daniel Salazar Galindez. The dashboard seeks to be an assistant for the actors of the Regional System of Science, Technology and Innovation of Cauca.
+A section called "Explore data" is integrated with the objective of inspecting the data previously obtained and preprocessed by means of the extraction systems, additionally two sections are integrated for the analysis and visualization of the data coming from GrupLAC and Scopus. The dashboard is part of a scientific project for bibliometric analysis and visualization of research groups in the Department of Cauca, developed by Jarby Daniel Salazar Galindez and Edison Alexander Mosquera Perdomo. The dashboard seeks to be an assistant for the actors of the Regional System of Science, Technology and Innovation of Cauca.
 
 ---
 
