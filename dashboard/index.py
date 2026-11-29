@@ -185,4 +185,4 @@ if __name__ == '__main__':
     host = os.getenv('APP_HOST', os.getenv('HOST', 'localhost'))
     port = int(os.getenv('DASH_PORT', '8051'))
     debug = os.getenv('FLASK_DEBUG', '0').lower() in ('1', 'true', 'yes')
-    app.run_server(host=host, port=port, debug=debug)
+    app.run(host=host, port=port, debug=debug)

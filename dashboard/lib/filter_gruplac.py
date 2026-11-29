@@ -99,7 +99,7 @@ def filtro_gruplac_valor_general(parametro,valor): #grupos es una lista de grupo
             list_aux.append(x)
         valor=list_aux
         pattern=re.compile('|'.join(valor)).pattern
-        aux_data=gruplac_basico.copy().dropna(subset='areas').replace(to_replace={'\(':'','\)':''},regex=True)
+        aux_data=gruplac_basico.copy().dropna(subset='areas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
         idgruplacs=aux_data[aux_data['areas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     elif parametro=='Líneas de Investigación':
@@ -110,7 +110,7 @@ def filtro_gruplac_valor_general(parametro,valor): #grupos es una lista de grupo
             list_aux.append(x)
         valor=list_aux
         pattern=re.compile('|'.join(valor)).pattern
-        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas').replace(to_replace={'\(':'','\)':''},regex=True)
+        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
         idgruplacs=aux_data[aux_data['lineas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     nombre_grupos=gruplac_basico[gruplac_basico['idgruplac'].isin(idgruplacs)]['nombre'].to_list()

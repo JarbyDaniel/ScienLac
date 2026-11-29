@@ -216,7 +216,7 @@ class ExtractorGruplac(ExtractorCvlac):
                                 cells = row.findChildren('td')
                                 try:
                                     cells[1]=" ".join(cells[1].text.split())
-                                    dic2[re.sub('¿|\?','',cells[0].text.strip())]= cells[1] #type: ignore
+                                    dic2[re.sub(r'¿|\?','',cells[0].text.strip())]= cells[1] #type: ignore
                                 except AttributeError:
                                     print('error gruplac basico url: : ', url)        
                         dic2=pd.DataFrame([dict(zip(list(self.perfil_basico.columns),dic2.values()))])
@@ -453,7 +453,7 @@ class ExtractorGruplac(ExtractorCvlac):
                             dic['autores']=dato[dato.find(':'):].lstrip(':').strip()  
                            
                     dic=pd.DataFrame([dic]).replace(to_replace ='&amp;', value = '&', regex=True)
-                    self.perfil_articulos = almacena_df(self.perfil_articulos,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)         #type: ignore                                             
+                    self.perfil_articulos = almacena_df(self.perfil_articulos,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)         #type: ignore                                             
             else:
                 raise Exception  
         except AttributeError:
@@ -480,7 +480,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         elif i==1:
                             dic['nombre']=dato.lstrip(' : ')
                         elif i==2:
-                            separador=re.split('ISBN:|Ed\.',dato)                       #type: ignore    
+                            separador=re.split(r'ISBN:|Ed\.',dato)                       #type: ignore    
                             dic['lugar']=separador[0][:separador[0].find(',')].strip()
                             dic['fecha']=separador[0][separador[0].find(','):].lstrip(',').strip()
                             dic['isbn']=separador[1].strip().rstrip(', .-')
@@ -488,7 +488,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         else:                            
                             dic['autores']=re.sub('<[^<]+?>','',dato)[dato.find(':'):].lstrip(':').strip()  
                     dic=pd.DataFrame([dic]).replace(to_replace ='&amp;', value = '&', regex=True)                               
-                    self.perfil_libros = almacena_df(self.perfil_libros,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)  #type: ignore
+                    self.perfil_libros = almacena_df(self.perfil_libros,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)  #type: ignore
                                          
             else:
                 raise Exception  
@@ -526,7 +526,7 @@ class ExtractorGruplac(ExtractorCvlac):
                             index_isbn=dato.rfind('ISBN:')                            
                             dic['libro']=dato[:index_isbn].strip()
                             dato=dato[index_isbn:]
-                            separador=re.split('Vol\.|págs:|Ed\.',dato) #type: ignore
+                            separador=re.split(r'Vol\.|págs:|Ed\.',dato) #type: ignore
                             dic['isbn']=separador[0][5:].rstrip(',').strip()
                             dic['volumen']=separador[1].rstrip(',').strip()
                             dic['paginas']=separador[2].rstrip(', -').strip() 
@@ -534,7 +534,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         else:
                             dic['autores']=re.sub('<[^<]+?>','',dato)[dato.find(':'):].lstrip(':').strip()
                     dic=pd.DataFrame([dic]).replace(to_replace ='&amp;', value = '&', regex=True)                           
-                    self.perfil_caplibros = almacena_df(self.perfil_caplibros,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)    #type: ignore   
+                    self.perfil_caplibros = almacena_df(self.perfil_caplibros,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)    #type: ignore   
             else:
                 raise Exception  
         except AttributeError:
@@ -573,7 +573,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         else:
                             dic['autores']=dato[dato.find(':'):].lstrip(':').strip()  
                     dic=pd.DataFrame([dic]).replace(to_replace ='&amp;', value = '&', regex=True)                            
-                    self.perfil_otros_articulos = almacena_df( self.perfil_otros_articulos,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)   #type: ignore                                                     
+                    self.perfil_otros_articulos = almacena_df( self.perfil_otros_articulos,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)   #type: ignore                                                     
             else:
                 raise Exception  
         except AttributeError:
@@ -600,7 +600,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         elif i==1:
                             dic['nombre']=dato.lstrip(' : ')
                         elif i==2:
-                            separador=re.split('ISBN:|vol:|págs:|Ed\.',dato)                       #type: ignore
+                            separador=re.split(r'ISBN:|vol:|págs:|Ed\.',dato)                       #type: ignore
                             dic['lugar']=separador[0][:separador[0].find(',')].strip()
                             dic['fecha']=separador[0][separador[0].find(','):].lstrip(',').strip().rstrip(',')
                             dic['isbn']=separador[1].strip().rstrip(',')
@@ -610,7 +610,7 @@ class ExtractorGruplac(ExtractorCvlac):
                         else:                            
                             dic['autores']=re.sub('<[^<]+?>','',dato)[dato.find(':'):].lstrip(':').strip()
                     dic=pd.DataFrame([dic]).replace(to_replace ='&amp;', value = '&', regex=True)                             
-                    self.perfil_otros_libros = almacena_df( self.perfil_otros_libros,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)         #type: ignore                              
+                    self.perfil_otros_libros = almacena_df( self.perfil_otros_libros,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)         #type: ignore                              
             else:
                 raise Exception  
         except AttributeError:

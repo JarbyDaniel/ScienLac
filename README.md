@@ -20,7 +20,7 @@ Instructional video: https://youtu.be/tdp8FPcWMco
 
 ## Installation
 > [!IMPORTANT]
-> ***For the tool to work, it is mandatory to have the database manager installed. [PostgreSQL.](https://www.postgresql.org/download/)*** *If you want to use a graphical tool to manage PostgreSQL it is recommended to install [PgAdmin 4.](https://www.pgadmin.org/download/)*
+> ***This version runs on Python 3.15 and requires [PostgreSQL 19](https://www.postgresql.org/download/).*** *If you want to use a graphical tool to manage PostgreSQL it is recommended to install [PgAdmin 4.](https://www.pgadmin.org/download/)*
 
 To install the project, perform a clone of the latest version of the repository by running the following command git:
 ```bash
@@ -36,10 +36,16 @@ Inside the generated folder, run the following command to install the necessary 
 
 ## Docker
 
-The whole stack (PostgreSQL + one unified web interface that includes the
-extractors and the dashboard) can be started with Docker Compose. The
-databases are created from the dumps in [BD/](BD/) the first time the volume is
-initialized.
+The whole stack (PostgreSQL 19 + one unified web interface on Python 3.15 that
+includes the extractors and the dashboard) can be started with Docker Compose.
+The databases are created from the dumps in [BD/](BD/) the first time the
+volume is initialized.
+
+> [!NOTE]
+> If you are upgrading an existing deployment from PostgreSQL 15, the old
+> database volume is not compatible with PostgreSQL 19. Run
+> `docker compose down -v` to recreate it from the dumps, or migrate it with
+> `pg_upgrade` before starting the new version.
 
 ```bash
     cp .env.example .env

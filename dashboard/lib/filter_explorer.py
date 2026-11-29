@@ -109,7 +109,7 @@ def filtrar_entrada(entrada,caracteristica,elemento,fuente):
     data=fuente_dic[fuente][elemento].drop(['autores'], axis=1, errors='ignore').copy()
     if type(entrada) == list:
         data = data.fillna('No Aplica')
-        data=data.replace(to_replace={'\(':'','\)':''},regex=True)
+        data=data.replace(to_replace={r'\(':'',r'\)':''},regex=True)
         if caracteristica in ['Áreas','Temáticas','Palabras Clave de Autor','Palabras Clave Indizadas',
                              'Nombre de la Línea','Institución','Palabras Clave','Sectores',
                              'Palabras Clave','Código de GrupLAC','Nombre de Grupo']:
@@ -129,7 +129,7 @@ def filtrar_entrada(entrada,caracteristica,elemento,fuente):
     elif type(entrada) == str:
         
         data = data.fillna('No Aplica')
-        data=data.replace(to_replace={'\(':'','\)':''},regex=True)
+        data=data.replace(to_replace={r'\(':'',r'\)':''},regex=True)
         #grupos=dataset[dataset[caracteristicas_invertido[caracteristica_seleccionada]].str.contains(entrada)]['idgruplac'].drop_duplicates(keep='first').to_list()
         data=data.dropna(subset=caracteristicas_invertido[caracteristica])
         data=data[data[caracteristicas_invertido[caracteristica]].str.contains(entrada,case=False)]

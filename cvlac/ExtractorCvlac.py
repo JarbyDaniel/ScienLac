@@ -188,7 +188,7 @@ class ExtractorCvlac():
                                 #dic['fecha.']=list_fasc[2].replace(',','').strip()
                     
                     dic=pd.DataFrame([dict(zip(list(self.articulos.columns),dic.values()))])                                
-                    self.articulos = almacena_df( self.articulos,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore                                   
+                    self.articulos = almacena_df( self.articulos,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore                                   
             else:
                 raise Exception  
         except AttributeError:
@@ -429,7 +429,7 @@ class ExtractorCvlac():
                             if(key == dato):
                                 libros_aux[dato]=(list_datos[list_datos.index(dato)+1]).strip()  
                     libros_aux=pd.DataFrame([dict(zip(list(self.libros.columns),libros_aux.values()))])
-                    self.libros = almacena_df(self.libros,libros_aux).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore   
+                    self.libros = almacena_df(self.libros,libros_aux).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore   
         except AttributeError:
             pass     
         df_libros = self.libros 
@@ -531,7 +531,7 @@ class ExtractorCvlac():
                                 else:
                                     cap_libros_aux[dato]=(list_datos[list_datos.index(dato)+1]).strip()
                     cap_libros_aux=pd.DataFrame([dict(zip(list(self.caplibros.columns),cap_libros_aux.values()))])
-                    self.caplibros = almacena_df(self.caplibros,cap_libros_aux).replace(to_replace ='^\W+$|,$', value = '', regex = True) #type: ignore
+                    self.caplibros = almacena_df(self.caplibros,cap_libros_aux).replace(to_replace =r'^\W+$|,$', value = '', regex = True) #type: ignore
                     cap_libros_aux={}   
         except AttributeError:
             pass     
@@ -572,14 +572,14 @@ class ExtractorCvlac():
                     lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
                     try:     
                             #lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
-                            index_datos=re.search(',(\d{4})',lugg).start()  #type: ignore       
+                            index_datos=re.search(r',(\d{4})',lugg).start()  #type: ignore       
                     except :
                         index_datos= -1
                     dic['lugar']=lugg[:index_datos].strip()
                     dic['fecha']=lugg[index_datos+1:].rstrip('. ,').strip()
                     
                     dic=pd.DataFrame([dict(zip(list(self.software.columns),dic.values()))])
-                    self.software = almacena_df(self.software,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore
+                    self.software = almacena_df(self.software,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore
                     
         except AttributeError:
             pass
@@ -625,14 +625,14 @@ class ExtractorCvlac():
                             lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
                             try:     
                                     #lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
-                                    index_datos=re.search(',(\d{4})',lugg).start() #type: ignore               
+                                    index_datos=re.search(r',(\d{4})',lugg).start() #type: ignore               
                             except :
                                 index_datos= -1
                             dic['lugar']=lugg[:index_datos].strip()
                             dic['fecha']=lugg[index_datos+1:].strip()
 
                             dic=pd.DataFrame([dict(zip(list(self.prototipo.columns),dic.values()))])
-                            self.prototipo = almacena_df(self.prototipo,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore
+                            self.prototipo = almacena_df(self.prototipo,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore
                             
         except AttributeError:
             pass           
@@ -674,14 +674,14 @@ class ExtractorCvlac():
                     lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
                     try:     
                             #lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
-                            index_datos=re.search(',(\d{4})',lugg).start()  #type: ignore
+                            index_datos=re.search(r',(\d{4})',lugg).start()  #type: ignore
                     except :
                         index_datos= -1
                     dic['lugar']=lugg[:index_datos].strip()
                     dic['fecha']=lugg[index_datos+1:].strip()
           
                     dic=pd.DataFrame([dict(zip(list(self.tecnologicos.columns),dic.values()))])
-                    self.tecnologicos = almacena_df(self.tecnologicos,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore 
+                    self.tecnologicos = almacena_df(self.tecnologicos,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore 
                      
         except AttributeError:
             pass
@@ -726,7 +726,7 @@ class ExtractorCvlac():
                             else: pass
 
                     dic=pd.DataFrame([dict(zip(list(self.empresa_tecnologica.columns),dic.values()))])
-                    self.empresa_tecnologica = almacena_df(self.empresa_tecnologica,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore
+                    self.empresa_tecnologica = almacena_df(self.empresa_tecnologica,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore
                       
         except AttributeError:
             pass            
@@ -770,14 +770,14 @@ class ExtractorCvlac():
                             lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
                             try:     
                                     #lugg=cont_aux[1] if len(dic['contrato/registro']) >= 1 else ''
-                                    index_datos=re.search(',(\d{4})',lugg).start()  #type: ignore      
+                                    index_datos=re.search(r',(\d{4})',lugg).start()  #type: ignore      
                             except :
                                 index_datos= -1
                             dic['lugar']=lugg[:index_datos].strip()
                             dic['fecha']=lugg[index_datos+1:].strip()
 
                             dic=pd.DataFrame([dict(zip(list(self.innovacion_empresarial.columns),dic.values()))])
-                            self.innovacion_empresarial = almacena_df(self.innovacion_empresarial,dic).replace(to_replace ='^\W+$|,$', value = '', regex = True)# type: ignore   
+                            self.innovacion_empresarial = almacena_df(self.innovacion_empresarial,dic).replace(to_replace =r'^\W+$|,$', value = '', regex = True)# type: ignore   
                             
         except AttributeError:
             pass           

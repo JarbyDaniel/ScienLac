@@ -26,6 +26,6 @@ def database_url(default_db, url_env=None, db_env=None):
     port = os.getenv("DB_PORT") or "5432"
 
     return (
-        f"postgresql://{quote_plus(user)}:{quote_plus(password)}"
+        f"postgresql+psycopg://{quote_plus(user)}:{quote_plus(password)}"
         f"@{host}:{port}/{db_name}"
     )

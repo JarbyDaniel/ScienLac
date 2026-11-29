@@ -2,7 +2,7 @@ name: scienlac
 
 services:
   db:
-    image: postgres:15
+    image: postgres:19
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
@@ -10,7 +10,7 @@ services:
     ports:
       - "${POSTGRES_HOST_PORT:-5433}:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
       - ./BD:/docker-entrypoint-initdb.d/dumps:ro
       - ./docker/init-db.sh:/docker-entrypoint-initdb.d/00-init-db.sh:ro
     healthcheck:
