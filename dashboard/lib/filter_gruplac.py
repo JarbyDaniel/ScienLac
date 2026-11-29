@@ -5,6 +5,7 @@ from dash import Dash, callback, html, dcc, dash_table, Input, Output, State, MA
 import pandas as pd
 import numpy as np
 import re
+import unicodedata
 
 from dash import no_update
 
@@ -15,6 +16,19 @@ import dash_bootstrap_components as dbc
 import json
 from datetime import datetime as dt
 from functions.csv_importer import gruplac_basico, gruplac_integrantes, elementos_gruplac_individual, fuente_dic, referencias, caracteristicas, caracteristicas_invertido, pmin, pmax, productos_ano, opciones_grupo, opciones_parametro_general
+
+
+def _normalize_token(value):
+    text = str(value or '').strip().lower()
+    text = unicodedata.normalize('NFKD', text)
+    return ''.join(char for char in text if not unicodedata.combining(char))
+
+
+def _token_mask(series, selected):
+    keys = {_normalize_token(value) for value in selected if str(value).strip()}
+    return series.fillna('').astype(str).map(
+        lambda value: bool(keys & {_normalize_token(token) for token in value.split(';') if token.strip()})
+    )
 
 # Plotly
 import plotly.express as px
@@ -92,26 +106,14 @@ def filtro_gruplac_valor_general(parametro,valor): #grupos es una lista de grupo
         idgruplacs=data[data['nombre'].isin(valor)]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     elif parametro=='Áreas':
-        list_aux=[]
-        for x in valor:
-            x=x.replace("(","")
-            x=x.replace(")","")
-            list_aux.append(x)
-        valor=list_aux
-        pattern=re.compile('|'.join(valor)).pattern
-        aux_data=gruplac_basico.copy().dropna(subset='areas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        idgruplacs=aux_data[aux_data['areas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
+        aux_data=gruplac_basico.copy().dropna(subset='areas')
+        mask=_token_mask(aux_data['areas'], valor)
+        idgruplacs=aux_data[mask]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     elif parametro=='Líneas de Investigación':
-        list_aux=[]
-        for x in valor:
-            x=x.replace("(","")
-            x=x.replace(")","")
-            list_aux.append(x)
-        valor=list_aux
-        pattern=re.compile('|'.join(valor)).pattern
-        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        idgruplacs=aux_data[aux_data['lineas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
+        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas')
+        mask=_token_mask(aux_data['lineas'], valor)
+        idgruplacs=aux_data[mask]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     nombre_grupos=gruplac_basico[gruplac_basico['idgruplac'].isin(idgruplacs)]['nombre'].to_list()
     nombre_grupos=list(map(str.strip, list(set(nombre_grupos))))
@@ -170,7 +172,7 @@ def get_indicadores(idgruplac):
 
     #serie_fechas.iloc[0]=serie_fechas.iloc[0]-1 #fecha_formación
     serie_fechas.iloc[-1]=serie_fechas.iloc[-1]-1
-    serie_fechas=serie_fechas.reindex(list(range(serie_fechas.index.min(),serie_fechas.index.max()+1)),fill_value=0)
+    serie_fechas=serie_fechas.reindex(list(range(int(serie_fechas.index.min()),int(serie_fechas.index.max())+1)),fill_value=0)
     mean=serie_fechas.mean()
     #mean=serie_fechas.sum()/(serie_fechas.index[-1]-serie_fechas.index[0]+1)
     if mean==0:
@@ -198,7 +200,7 @@ def get_indicadores_relativos(idgruplac,elemento):
     serie_fechas=serie_fechas.value_counts().sort_index().astype('float64')
     #serie_fechas.iloc[0]=serie_fechas.iloc[0]-1 #fecha_formacion
     serie_fechas.iloc[-1]=serie_fechas.iloc[-1]-1
-    serie_fechas=serie_fechas.reindex(list(range(serie_fechas.index.min(),serie_fechas.index.max()+1)),fill_value=0)
+    serie_fechas=serie_fechas.reindex(list(range(int(serie_fechas.index.min()),int(serie_fechas.index.max())+1)),fill_value=0)
     
     mean=serie_fechas.mean()
     #mean=serie_fechas.sum()/(serie_fechas.index[-1]-serie_fechas.index[0]+1)
@@ -212,10 +214,10 @@ def get_indicadores_relativos(idgruplac,elemento):
     
     if elemento=='Empresa Tecnológica':
         df=df['fecha_registro'].dropna().dt.year.value_counts().sort_index().astype('float64')
-        df=df.reindex(list(range(df.index.min(),df.index.max()+1)),fill_value=0).iloc[-3:]
+        df=df.reindex(list(range(int(df.index.min()),int(df.index.max())+1)),fill_value=0).iloc[-3:]
     else:
         df=df['fecha'].dropna().dt.year.value_counts().sort_index().astype('float64')
-        df=df.reindex(list(range(df.index.min(),df.index.max()+1)),fill_value=0).iloc[-3:]
+        df=df.reindex(list(range(int(df.index.min()),int(df.index.max())+1)),fill_value=0).iloc[-3:]
     
     #print('total last 3 years: ',sum(df))
     pdly=(sum(serie_fechas.iloc[-3:])*100)/sum(df)
@@ -357,7 +359,7 @@ def tree_author_element(data, elemento): #sólo para aquellos elementos con la c
     dataset_autores['autores']=dataset_autores['autores'].str.split(',')
     dataset_autores=dataset_autores.explode('autores')
     dataset_autores['autores']=dataset_autores['autores'].str.strip()
-    dataset_autores=dataset_autores['autores'].value_counts().reset_index().rename(columns={'index':'autores','autores':'count'})
+    dataset_autores=dataset_autores['autores'].value_counts().rename_axis('autores').reset_index(name='count')
     dataset_autores['percents']=(dataset_autores['count']*100)/sum(dataset_autores['count'])
     dataset_autores['autores']=dataset_autores['autores'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_autores['autores'].count()>30:
@@ -380,9 +382,9 @@ def tree_author_element(data, elemento): #sólo para aquellos elementos con la c
     return fig
 
 def pie_place_element(data):  #solo para elementos con dato de lugar de publicacion
-    fig_pie = px.pie(data, values=data['lugar'].value_counts(), 
-                     names=data['lugar'].value_counts().index, color_discrete_sequence=px.colors.sequential.Aggrnyl,
-                     hole=.3)
+    counts=data['lugar'].value_counts().rename_axis('lugar').reset_index(name='count')
+    fig_pie = px.pie(counts, values='count', names='lugar',
+                     color_discrete_sequence=px.colors.sequential.Aggrnyl, hole=.3)
     fig_pie.update_layout(title={
                'text':"Lugar de Publicación",
                #'xanchor':'center',
@@ -394,12 +396,11 @@ def pie_place_element(data):  #solo para elementos con dato de lugar de publicac
 
 def pie_type_element(data): #solo elementos con columna "tipo" existente
     title_label="Publicaciones por Tipo"
-    if data.shape[0]==0:
-        title_label="No Hay Datos Disponibles"
+    data=data.copy()
     data['tipo']=data['tipo'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
-    fig_pie = px.pie(data, values=data['tipo'].value_counts(), 
-                     names=data['tipo'].value_counts().index, color_discrete_sequence=px.colors.qualitative.Dark2,
-                     hole=.3)
+    counts=data['tipo'].value_counts().rename_axis('tipo').reset_index(name='count')
+    fig_pie = px.pie(counts, values='count', names='tipo',
+                     color_discrete_sequence=px.colors.qualitative.Dark2, hole=.3)
     fig_pie.update_layout(title={
                'text':title_label,
                #'xanchor':'center',
@@ -495,7 +496,9 @@ def time_series_all_general(series,grupos, elemento): #recibe time_series y grup
             df_aux['fecha']=serie.index
             df=pd.merge(df, df_aux, on="fecha",how='outer').sort_values(by='fecha').fillna(0)
             df['fecha']=pd.to_datetime(df.fecha, format='%Y').dt.year
-    fig = px.line(df, x="fecha", y=df.columns,
+    valor_columns=[column for column in df.columns if column != 'fecha']
+    df[valor_columns]=df[valor_columns].apply(pd.to_numeric, errors='coerce').fillna(0)
+    fig = px.line(df, x="fecha", y=valor_columns,
                   labels={
                           "fecha":"Años",
                           "value":'Cantidad de Productos'})
@@ -880,7 +883,7 @@ def tree_author_element_general(data, elemento): #sólo para aquellos elementos 
     dataset_autores['autores']=dataset_autores['autores'].str.split(',')
     dataset_autores=dataset_autores.explode('autores')
     dataset_autores['autores']=dataset_autores['autores'].str.strip()
-    dataset_autores=dataset_autores['autores'].value_counts().reset_index().rename(columns={'index':'autores','autores':'count'})
+    dataset_autores=dataset_autores['autores'].value_counts().rename_axis('autores').reset_index(name='count')
     dataset_autores['percents']=(dataset_autores['count']*100)/sum(dataset_autores['count'])
     dataset_autores['autores']=dataset_autores['autores'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_autores['autores'].count()>30:
@@ -906,9 +909,9 @@ def tree_author_element_general(data, elemento): #sólo para aquellos elementos 
 def pie_type_element_general(datain): #solo elementos con columna "tipo" existente
     data=datain.copy()
     data['tipo']=data['tipo'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
-    fig_pie = px.pie(data, values=data['tipo'].value_counts(), 
-                     names=data['tipo'].value_counts().index, color_discrete_sequence=px.colors.qualitative.Dark2,
-                     hole=.3)
+    counts=data['tipo'].value_counts().rename_axis('tipo').reset_index(name='count')
+    fig_pie = px.pie(counts, values='count', names='tipo',
+                     color_discrete_sequence=px.colors.qualitative.Dark2, hole=.3)
     fig_pie.update_layout(title={
                'text':"Publicaciones por Tipo",
                #'xanchor':'center',
@@ -1145,7 +1148,7 @@ def callback_filter_individual(grupo, elemento, boton):
         div_group_figure1 = {'display':'block', 'height':'75vh', 'maxHeight':'80vh','marginTop':'5px','paddingTop':'5px','marginLeft':'auto','marginRight':'auto','maxWidth':'80vw', 'marginBottom':'7px'}
         data = filtro_gruplac_elemento_individual(grupo, elemento)
         if data.shape[0]==0:
-            msj_alert_individual = 'No existen datos'
+            msj_alert_individual = 'El grupo seleccionado no tiene productos de este tipo. Pruebe con "Todos" u otro producto.'
             fade_alert_individual = True
             return kpi_all, indicators_group, products_element_group, url_group_grouplac, group_minciencias, kpi1, kpi2, kpi3, kpi4, kpi5, dash_individual_graph1, div_group_figure1, dash_individual_graph2, div_group_figure2, dash_individual_graph3, div_group_figure3, dash_individual_graph4, div_group_figure4, titulo_individual1, titulo_individual2, titulo_individual3, titulo_individual4, msj_alert_individual, fade_alert_individual
     
@@ -1300,7 +1303,7 @@ def callback_filter_general(parametro, valor, elemento, boton):
             indices_top=0
         data=filtro_gruplac_elemento_general(grupos_codigos,elemento)
         if data.shape[0]==0:
-            msj_alert_general = 'No existen datos'
+            msj_alert_general = 'No hay productos que coincidan con los filtros seleccionados. Ajuste los filtros e intente de nuevo.'
             fade_alert_general = True
             return dash_general_graph1,div_general_figure1, dash_general_graph2, div_general_figure2, dash_general_graph3,div_general_figure3, dash_general_graph4, div_general_figure4, dash_general_graph5, div_general_figure5, dash_general_graph6, div_general_figure6, dash_general_graph7, div_general_figure7, dash_general_graph8, div_general_figure8, dash_general_graph9, div_general_figure9,titulo_general1,titulo_general2,titulo_general3,titulo_general4,titulo_general5,titulo_general6,titulo_general7,titulo_general8,titulo_general9, msj_alert_general, fade_alert_general
     

@@ -21,6 +21,7 @@ import pandas as pd
 import numpy as np
 import json
 import re
+import unicodedata
 
 # LOAD THE DIFFERENT FILES
 from functions.csv_importer import fuente_dic, referencias, caracteristicas, caracteristicas_invertido#, elementos, elementos_cvlac, elementos_scopus
@@ -37,6 +38,47 @@ from functions.csv_importer import fuente_dic, referencias, caracteristicas, car
 
 #Opciones de fuentes a mostrar...
 opciones_fuente=list(fuente_dic.keys())
+
+DATE_FEATURES = {
+    'Fecha',
+    'Fecha de Registro',
+    'Fecha de Formación',
+    'Fecha de Publicación',
+}
+MULTI_VALUE_COLUMNS = {
+    'areas',
+    'tema',
+    'palabras',
+    'palabras_clave_autor',
+    'palabras_clave_index',
+    'lineas',
+    'institucion',
+    'pais',
+    'sectores',
+    'programas',
+    'nombre_grupo',
+}
+
+
+def normalizar_texto(value):
+    text = str(value or '').strip().lower()
+    text = unicodedata.normalize('NFKD', text)
+    return ''.join(char for char in text if not unicodedata.combining(char))
+
+
+def opciones_unicas(values, split_values=False):
+    seen = set()
+    result = []
+    for value in values.dropna().astype(str):
+        candidates = value.split(';') if split_values else [value]
+        for candidate in candidates:
+            candidate = candidate.strip()
+            key = normalizar_texto(candidate)
+            if not key or key in {'nan', 'none', 'no aplica'} or key in seen:
+                continue
+            seen.add(key)
+            result.append(candidate)
+    return sorted(result, key=normalizar_texto)
 
 
 def filtrar_fuente(fuente, condicion):
@@ -60,105 +102,120 @@ def filtrar_elemento(elemento,fuente,condicion):
         return data
 
 def filtrar_caracteristica(caracteristica,elemento,fuente):
-    data=fuente_dic[fuente][elemento].drop(['autores'], axis=1, errors='ignore').fillna('No Aplica').copy()
-    #sectores borrar
-    # if caracteristica=='Sectores':
-    #     data=data.replace(to_replace={',':';'},regex=True)
-    ####
+    data=fuente_dic[fuente][elemento].drop(['autores'], axis=1, errors='ignore').copy()
+    columna=caracteristicas_invertido.get(caracteristica)
+
     if caracteristica=='Todos':
-        #campo de entrada desaparece
-        entrada_new=None
-        opc_entrada=[]
+        return None, []
+
+    if columna is None or columna not in data.columns:
+        return '', []
+
     #tags, en este caso la entrada es una lista de elementos
-    elif (caracteristica=='Nombre') and (elemento=='Institución'):
-        entrada_new=[]
-        opc_entrada=data[caracteristicas_invertido[caracteristica]].drop_duplicates(keep='first').to_list()
-    elif caracteristica in ['Tipo','Lugar','Revista','ISSN','Editorial','Disponibilidad',
+    if (caracteristica=='Nombre') and (elemento=='Institución'):
+        return [], opciones_unicas(data[columna])
+
+    if caracteristica in ['Tipo','Lugar','Revista','ISSN','Editorial','Disponibilidad',
                           'Mercado','Aval','Programas','Idioma','Agencia Fundadora','Revista de Publicación',
                           'Verificado','Certificación','Clasificación','Categoría','Sexo',
-                          'Área']:  
-        entrada_new=[]
-        opc_entrada=data[caracteristicas_invertido[caracteristica]].drop_duplicates(keep='first').to_list()
-        
-    elif caracteristica in ['Áreas','Temáticas','Palabras Clave de Autor','Palabras Clave Indizadas',
-                           'Nombre de la Línea','Institución','Palabras Clave','País',
-                           'Palabras Clave','Nombre de Grupo']:
-    
-        entrada_new=[]
-        new_list=[]
-        data.dropna(subset=caracteristicas_invertido[caracteristica])[caracteristicas_invertido[caracteristica]].astype('object').str.split(';').apply(lambda x: new_list.extend(x))
-        opc_entrada=list(filter(None,list(set(new_list))))
+                          'Área']:
+        return [], opciones_unicas(data[columna])
+
+    if caracteristica in ['Áreas','Temáticas','Palabras Clave de Autor','Palabras Clave Indizadas',
+                          'Nombre de la Línea','Institución','Palabras Clave','País',
+                          'Nombre de Grupo']:
+        return [], opciones_unicas(data[columna], split_values=True)
+
     #text, tipo string
-    elif caracteristica in ['Código de GrupLAC','Nombre','Nombre del Capítulo','Libro','Nombre del Curso',
-                            'Nombre del Programa','Nombre Comercial','Título','Código de CVLAC','Plataforma',
-                            'Ambiente','Sectores']:
-        entrada_new=''
-        opc_entrada=[]
-    #date(years), tipo tuple con dos int
-    else:
-        
-        entrada_new=()
-        opc_entrada=[]
-        #Las opciones de entrada en este caso son para dos campos, ya sea dos años fecha o dos valores count
-        #se debe asegurar que el primer campo reciba una fecha o numero y que el segundo campo valide que el valor
-        #ingresado sea mayor que el del campo anterior, si no ocurriran errores internos en el filtrado de 
-        #dataframes por inconsistencia lógica.
-    return entrada_new, opc_entrada
+    if caracteristica in ['Código de GrupLAC','Nombre','Nombre del Capítulo','Libro','Nombre del Curso',
+                          'Nombre del Programa','Nombre Comercial','Título','Código de CVLAC','Plataforma',
+                          'Ambiente','Sectores']:
+        return '', []
+
+    #date(years) o rango numérico
+    if caracteristica in DATE_FEATURES or caracteristica == 'Citaciones':
+        return (), []
+
+    return '', []
 
 def filtrar_entrada(entrada,caracteristica,elemento,fuente):
     data=fuente_dic[fuente][elemento].drop(['autores'], axis=1, errors='ignore').copy()
-    if type(entrada) == list:
-        data = data.fillna('No Aplica')
-        data=data.replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        if caracteristica in ['Áreas','Temáticas','Palabras Clave de Autor','Palabras Clave Indizadas',
-                             'Nombre de la Línea','Institución','Palabras Clave','Sectores',
-                             'Palabras Clave','Código de GrupLAC','Nombre de Grupo']:
-            if len(entrada)>1:
-                regex_entrada=re.compile('|'.join(entrada)).pattern
-            else:
-                regex_entrada=entrada[0].strip()
-        else:
-            if len(entrada)>1:
-                regex_entrada='^'+re.compile('$|^'.join(entrada)).pattern+'$'
-            else:
-                regex_entrada=entrada[0].strip()
-        #grupos=dataset[dataset[caracteristicas_invertido[caracteristica_seleccionada]].str.contains(regex_entrada,regex=True)]['idgruplac'].drop_duplicates(keep='first').to_list()
-        data=data.dropna(subset=caracteristicas_invertido[caracteristica])
-        data=data[data[caracteristicas_invertido[caracteristica]].str.strip().str.contains(regex_entrada,regex=True)]
-        
-    elif type(entrada) == str:
-        
-        data = data.fillna('No Aplica')
-        data=data.replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        #grupos=dataset[dataset[caracteristicas_invertido[caracteristica_seleccionada]].str.contains(entrada)]['idgruplac'].drop_duplicates(keep='first').to_list()
-        data=data.dropna(subset=caracteristicas_invertido[caracteristica])
-        data=data[data[caracteristicas_invertido[caracteristica]].str.contains(entrada,case=False)]
-    
-    else:
-        if caracteristica=='Citaciones':
-            try:
-                if ((entrada[0]==None) or (entrada[0]=='')) and ((entrada[1]!=None) and (entrada[1]!='')):
-                    data = data.dropna(subset=caracteristicas_invertido[caracteristica])
-                    data=data[data[caracteristicas_invertido[caracteristica]].astype('int64') <= int(entrada[1])]
-                    data = data.sort_values(by=caracteristicas_invertido[caracteristica],ascending=False)
-                elif ((entrada[1]==None) or (entrada[1]=='')) and ((entrada[0]!=None) and (entrada[0]!='')):
-                    data = data.dropna(subset=caracteristicas_invertido[caracteristica])
-                    data=data[data[caracteristicas_invertido[caracteristica]].astype('int64') >= int(entrada[0])]
-                    data = data.sort_values(by=caracteristicas_invertido[caracteristica],ascending=False)
-                elif int(entrada[0]) <= int(entrada[1]):
-                    data = data.dropna(subset=caracteristicas_invertido[caracteristica])
-                    data=data[(data[caracteristicas_invertido[caracteristica]].astype('int64') >= int(entrada[0])) & (data[caracteristicas_invertido[caracteristica]].astype('int64') <= int(entrada[1]))]
-                    data = data.sort_values(by=caracteristicas_invertido[caracteristica],ascending=False)
-                else:
-                    data=pd.DataFrame()
-            except Exception as e:
-                data=pd.DataFrame()
-        else:    
-            data = data.dropna(subset=caracteristicas_invertido[caracteristica])
-            data=data[(data[caracteristicas_invertido[caracteristica]].dt.year >= entrada[0]) & (data[caracteristicas_invertido[caracteristica]].dt.year <= entrada[1])]
-            data = data.sort_values(by=caracteristicas_invertido[caracteristica],ascending=False)
+    columna=caracteristicas_invertido.get(caracteristica)
 
-    return data
+    if columna is None or columna not in data.columns:
+        return data.iloc[0:0].copy()
+
+    if isinstance(entrada, list):
+        seleccionados = {normalizar_texto(value) for value in entrada if str(value).strip()}
+        if not seleccionados:
+            return data
+
+        values = data[columna].fillna('').astype(str)
+        if columna in MULTI_VALUE_COLUMNS:
+            mask = values.map(
+                lambda value: bool(
+                    seleccionados
+                    & {normalizar_texto(token) for token in value.split(';') if token.strip()}
+                )
+            )
+        else:
+            mask = values.map(lambda value: normalizar_texto(value) in seleccionados)
+        return data[mask].copy()
+
+    if isinstance(entrada, str):
+        query = normalizar_texto(entrada)
+        if not query:
+            return data
+        mask = data[columna].fillna('').astype(str).map(
+            lambda value: query in normalizar_texto(value)
+        )
+        return data[mask].copy()
+
+    if caracteristica == 'Citaciones':
+        nums = pd.to_numeric(data[columna], errors='coerce')
+        start, end = _parse_range(entrada)
+        mask = nums.notna()
+        if start is not None:
+            mask &= nums >= start
+        if end is not None:
+            mask &= nums <= end
+        return (
+            data[mask]
+            .assign(_orden=nums[mask])
+            .sort_values(by='_orden', ascending=False)
+            .drop(columns='_orden')
+        )
+
+    fechas = pd.to_datetime(data[columna], errors='coerce')
+    years = fechas.dt.year
+    start, end = _parse_range(entrada)
+    mask = years.notna()
+    if start is not None:
+        mask &= years >= start
+    if end is not None:
+        mask &= years <= end
+    return data[mask].sort_values(by=columna, ascending=False).copy()
+
+
+def _parse_range(entrada):
+    try:
+        start, end = entrada
+    except (TypeError, ValueError):
+        return None, None
+
+    def parse(value):
+        if value is None or str(value).strip() == '':
+            return None
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    start = parse(start)
+    end = parse(end)
+    if start is not None and end is not None and start > end:
+        start, end = end, start
+    return start, end
 
 
 
@@ -219,7 +276,7 @@ sidebar_explorer = html.Div(
         # Layout dynamic here
         ####################################################
         component_filters,
-        html.Button('Filtrar', id='button_state', n_clicks=0),
+        html.Button('Filtrar', id='button_state', n_clicks=0, disabled=True),
         
     ],
     className="dash-sidebar",    

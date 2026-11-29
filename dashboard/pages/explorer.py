@@ -1,13 +1,10 @@
-from dash.dependencies import Input, Output
 from datetime import date
+import ast
+
 from dash import dcc
-import dash_bootstrap_components as dbc
-from dash import Dash, html, Input, Output, callback, dash_table, State
+from dash import html, Input, Output, callback, dash_table, State
 import pandas as pd
-from functions.csv_importer import referencias
-import json
-from dash import no_update
-from dash import ctx
+from functions.csv_importer import referencias, caracteristicas
 
 
 # LOAD THE DIFFERENT FILES
@@ -15,53 +12,82 @@ from lib.filter_explorer import sidebar_explorer,filtrar_fuente,filtrar_entrada,
 from functions.csv_importer import gruplac_articulos, gruplac_basico, gruplac_caplibros, gruplac_integrantes,gruplac_libros, gruplac_oarticulos, gruplac_olibros, gruplac_cdoctorado, gruplac_cmaestria, gruplac_disenoind,gruplac_empresatec,gruplac_innovaempresa,gruplac_instituciones,gruplac_lineas,gruplac_otecnologicos,gruplac_pdoctorado,gruplac_plantapiloto,gruplac_pmaestria,gruplac_prototipos,gruplac_software,scopus_autores,scopus_productos,cvlac_articulos,cvlac_basico,cvlac_caplibros,cvlac_libros,cvlac_empresatec,cvlac_innovaempresa,cvlac_lineas,cvlac_tecnologicos,cvlac_prototipos,cvlac_software,cvlac_areas,cvlac_reconocimiento,cvlac_identificadores
 
 
-elemento_seleccionado='Artículos'
+table_explorer = dcc.Loading(
+    [
+        html.Div(
+            [
+                dash_table.DataTable(
+                    id='table_date',
+                    data=[],
+                    columns=None,
+                    page_size=50,
+                    sort_action='native',
+                    export_format='csv',
+                    export_headers='display',
+                    cell_selectable=False,
+                    style_as_list_view=True,
+                    fixed_rows={'headers': True},
+                    style_table={
+                        'overflowX': 'auto',
+                        'maxHeight': '68vh',
+                        'minWidth': '100%',
+                    },
+                    style_header={
+                        'position': 'sticky',
+                        'top': 0,
+                        'backgroundColor': '#f8fafc',
+                        'color': '#475569',
+                        'fontWeight': '600',
+                        'fontSize': '11px',
+                        'textTransform': 'uppercase',
+                        'border': '0',
+                        'borderBottom': '1px solid #e2e8f0',
+                    },
+                    style_cell={
+                        'padding': '10px 12px',
+                        'border': '0',
+                        'borderBottom': '1px solid #eef2f7',
+                        'fontFamily': 'inherit',
+                        'fontSize': '12px',
+                        'textAlign': 'left',
+                        'minWidth': '100px',
+                        'maxWidth': '320px',
+                        'overflow': 'hidden',
+                        'textOverflow': 'ellipsis',
+                        'whiteSpace': 'normal',
+                    },
+                    style_data_conditional=[
+                        {'if': {'row_index': 'odd'}, 'backgroundColor': '#fbfdff'},
+                    ],
+                ),
+            ],
+            id='explorer-table-wrap',
+            style={'display': 'none'},
+        ),
+    ],
+    type='circle',
+)
 
-table_explorer= dcc.Loading([dbc.Toast(
-            id="auto-toast",
-            header="No hay datos disponibles",
-            color='secondary',
-            style={"color":"#9F0002",'text-align': 'center'},
-            # duration=4000,
-            dismissable=True,
-            is_open=False,
-            # style={"color":"white",'backgroundColor': 'red','padding-top': '50px'}
-            ),
-            # html.H3('Tabla de datos', id="title_table"),
-            dash_table.DataTable(
-                id='table_date',
-                #columns=[{'name': i, 'id': i} for i in dataset_explorador.columns],
-                data = None,
-                page_size=100,
-                #virtualization = True,
-                #fixed_rows={'headers':True,'data':0},
-                cell_selectable=False,
-                style_header={'position': 'sticky', 'top': 0},
-                style_table={'overflowX':'auto', 'maxHeight':'74vh','maxWidth':'95vw'},
-                # style_cell_conditional=[
-                #     {'if': {'column_id': 'autores'},
-                #     'width': '500px'},
-                #     {'if': {'column_id': 'institucion'},
-                #     'width': '500px'},
-                #     {'if': {'column_id': 'titulo'},
-                #     'width': '500px'},
-                # ],
-                style_cell={
-                    'maxHeight': '50px',
-                    'overflow': 'hidden',
-                    'whiteSpace': 'normal',
-                    'textAlign': 'left',
-                    'fontSize': '12px',
-                    'cursor': 'pointer'
-                },
-            ),
-        ],className='loader_explorer',
-    )
-
-layout= html.Div([
-    table_explorer,        
+layout = html.Div([
     sidebar_explorer,
-    ],className="dash-body",style={"color":"black"})       
+    html.Div([
+        html.Div([
+            html.Div([
+                html.H2("Explorador de datos"),
+                html.P("Consulte, ordene y filtre los registros extraídos."),
+            ]),
+            html.Span("0 registros", id='result-count', className='explorer-count'),
+        ], className='explorer-header'),
+        html.Div([
+            html.H3("Seleccione un tipo de producto"),
+            html.P(
+                "Elija la fuente y el tipo de producto para empezar a explorar los datos.",
+                id='explorer-empty-message',
+            ),
+        ], id='explorer-empty', className='explorer-empty'),
+        table_explorer,
+    ], className='explorer-panel'),
+], className='dash-body explorer-layout', style={"color": "black"})
 
 
 @callback(
@@ -192,55 +218,115 @@ def filter_inputs_contructor(inicial, final, caracteristica):
         fechas = str((inicial, final))
     return fechas
 
-@callback([Output('table_date', 'data'),Output('table_date', 'columns'),Output("auto-toast", "is_open")],
-          [Input('button_state','n_clicks'),
-            State('filter_fuente', 'value'),
-            State('filter_element', 'value'),
-            State('filter_feature', 'value'),
-            State('filter_inputs','value')], prevent_initial_call=True)
-def display(boton,fuente, elemento, caracteristica, entrada):
-    try:
-        if (entrada != None) and (entrada!=''):
-            entrada_temp = eval(entrada)
-            if type(entrada_temp) == tuple:
+@callback(Output('button_state', 'disabled'), Input('filter_element', 'value'))
+def toggle_filter_button(elemento):
+    return elemento is None
+
+
+def _empty_result(title, message):
+    return (
+        [],
+        None,
+        '0 registros',
+        {'display': 'flex'},
+        {'display': 'none'},
+        title,
+        message,
+    )
+
+
+@callback(
+    [
+        Output('table_date', 'data'),
+        Output('table_date', 'columns'),
+        Output('result-count', 'children'),
+        Output('explorer-empty', 'style'),
+        Output('explorer-table-wrap', 'style'),
+        Output('explorer-empty-title', 'children'),
+        Output('explorer-empty-message', 'children'),
+    ],
+    [Input('button_state', 'n_clicks')],
+    [
+        State('filter_fuente', 'value'),
+        State('filter_element', 'value'),
+        State('filter_feature', 'value'),
+        State('filter_inputs', 'value'),
+    ],
+    prevent_initial_call=True,
+)
+def display(boton, fuente, elemento, caracteristica, entrada):
+    if not elemento:
+        return _empty_result(
+            'Seleccione un tipo de producto',
+            'Elija la fuente y el tipo de producto para empezar a explorar los datos.',
+        )
+
+    if isinstance(entrada, str) and entrada.strip().startswith('('):
+        try:
+            entrada_temp = ast.literal_eval(entrada)
+            if isinstance(entrada_temp, tuple):
                 entrada = entrada_temp
-            #else:
-            #    raise ValueError
-    except:
-        pass
-    if (elemento==None) and (caracteristica==None) and ((entrada==None) or (entrada=='')):
-        data=pd.DataFrame()
-        #tool_tip=[]
-    elif (elemento != None) and (caracteristica==None) and ((entrada==None) or (entrada=='')):
-        data = filtrar_elemento(elemento,fuente,'data')
-        #tool_tip=[{str(column): {'value': str(value), 'type': 'text'} for column, value in row.items()} for row in data]
-    elif (elemento !=None) and (caracteristica != None) and ((entrada!=None) and (entrada!='')):
-        #print('filtrar entrada')
-        data = filtrar_entrada(entrada,caracteristica,elemento,fuente)
-        #tool_tip=[{str(column): {'value': str(value), 'type': 'text'} for column, value in row.items()} for row in data]
-    elif (elemento!= None) and (caracteristica !=None) and ((entrada==None) or (entrada=='')):
-        data = filtrar_elemento(elemento,fuente,'data')
-    else:
-        data=pd.DataFrame()
-    print('data shape',data.shape[0])
-    if data.shape[0]>=1:
-        data=globals()[str(referencias[fuente][elemento])].copy().loc[list(data.index)].astype(str).fillna('No Aplica')
-        if fuente=='SCOPUS':
-            data=data.drop(['scopus_id','eid','issue','numero_articulo','pag_inicio','pag_fin','pag_count','affil_id','abstract','etapa_publicacion','autores_id'], axis=1, errors='ignore')
-            locs=data[data['institucion'].str.len()>300].index.tolist()
-            data['institucion'].loc[locs]=data['institucion'].loc[locs].str.slice(stop=300)+'...'
-            locs=data[data['autores'].str.len()>300].index.tolist()
-            data['autores'].loc[locs]=data['autores'].loc[locs].str.slice(stop=200)+'...'
-            locs=data[data['pais'].str.len()>300].index.tolist()
-            data['pais'].loc[locs]=data['pais'].loc[locs].str.slice(stop=300)+'...'
-            data=data.rename(columns={'nombre_publicacion':'revista'}).copy()
+        except (ValueError, SyntaxError):
+            pass
+
+    try:
+        if caracteristica and entrada not in (None, ''):
+            data = filtrar_entrada(entrada, caracteristica, elemento, fuente)
         else:
-            data=data.drop(['volumen','fasciculo','paginas'], axis=1, errors='ignore')
-        columns=[{'name': i, 'id': i} for i in data.columns]
-        toast=False
+            data = filtrar_elemento(elemento, fuente, 'data')
+    except Exception as exc:
+        print('explorer filter error:', exc)
+        return _empty_result(
+            'No se pudo aplicar el filtro',
+            'Revise el valor ingresado e intente nuevamente.',
+        )
+
+    if data.shape[0] < 1:
+        return _empty_result(
+            'Sin coincidencias',
+            'No se encontraron registros con los filtros aplicados. '
+            'Pruebe con otro valor o seleccione "Todos".',
+        )
+
+    tabla = globals().get(str(referencias[fuente][elemento]))
+    if tabla is None:
+        return _empty_result(
+            'No fue posible mostrar los datos',
+            'No fue posible recuperar la tabla de datos seleccionada.',
+        )
+
+    data = tabla.loc[data.index].copy().fillna('No Aplica').astype(str)
+
+    if fuente == 'SCOPUS':
+        data = data.drop(
+            ['scopus_id', 'eid', 'issue', 'numero_articulo', 'pag_inicio',
+             'pag_fin', 'pag_count', 'affil_id', 'abstract',
+             'etapa_publicacion', 'autores_id'],
+            axis=1,
+            errors='ignore',
+        )
+        mask = data['institucion'].str.len() > 300
+        data.loc[mask, 'institucion'] = data.loc[mask, 'institucion'].str.slice(stop=300) + '...'
+        mask = data['autores'].str.len() > 300
+        data.loc[mask, 'autores'] = data.loc[mask, 'autores'].str.slice(stop=200) + '...'
+        mask = data['pais'].str.len() > 300
+        data.loc[mask, 'pais'] = data.loc[mask, 'pais'].str.slice(stop=300) + '...'
+        data = data.rename(columns={'nombre_publicacion': 'revista'})
     else:
-        columns=None
-        toast=True
-        
-    return data.to_dict('records'),columns, toast
+        data = data.drop(['volumen', 'fasciculo', 'paginas'], axis=1, errors='ignore')
+
+    columns = [
+        {'name': caracteristicas.get(column, column), 'id': column}
+        for column in data.columns
+    ]
+    count = f'{data.shape[0]:,}'.replace(',', '.')
+    return (
+        data.to_dict('records'),
+        columns,
+        f'{count} registros',
+        {'display': 'none'},
+        {'display': 'block'},
+        '',
+        '',
+    )
 

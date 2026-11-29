@@ -5,6 +5,7 @@ from dash import Dash, callback, html, dcc, dash_table, Input, Output, State, MA
 import pandas as pd
 import numpy as np
 import re
+import unicodedata
 
 
 from dash import no_update
@@ -17,6 +18,19 @@ import dash_bootstrap_components as dbc
 import json
 from datetime import datetime as dt
 from functions.csv_importer import gruplac_basico, scopus_productos, scopus_autores, elementos_scopus_lista, fuente_dic, referencias, caracteristicas, caracteristicas_invertido, pmin, pmax, productos_ano, opciones_parametro_general
+
+
+def _normalize_token(value):
+    text = str(value or '').strip().lower()
+    text = unicodedata.normalize('NFKD', text)
+    return ''.join(char for char in text if not unicodedata.combining(char))
+
+
+def _token_mask(series, selected):
+    keys = {_normalize_token(value) for value in selected if str(value).strip()}
+    return series.fillna('').astype(str).map(
+        lambda value: bool(keys & {_normalize_token(token) for token in value.split(';') if token.strip()})
+    )
 
 # Plotly
 import plotly.express as px
@@ -128,19 +142,19 @@ def get_h2_index(idgruplac):
 
 def get_series_scopus(idgruplac,elemento='Todos'):
     serie_fechas=pd.Series([],dtype='float64')
-    serie_fechas= pd.concat([serie_fechas,pd.to_datetime(pd.Series([pmax]),format='%Y').dt.to_period('m')])
+    serie_fechas= pd.concat([serie_fechas,pd.to_datetime(pd.Series([pmax]),format='%Y').dt.to_period('M')])
     
     data=scopus_productos.dropna(subset='idgruplac').copy()
     if elemento!='Todos':
         data=fuente_dic['SCOPUS'][elemento].dropna(subset='idgruplac').copy()
-    data['fecha_publicacion']=pd.to_datetime(data.fecha_publicacion, format='%Y-%m').dt.to_period('m')
+    data['fecha_publicacion']=pd.to_datetime(data.fecha_publicacion, format='%Y-%m').dt.to_period('M')
     serie_fechas= pd.concat([serie_fechas,data[data['idgruplac'].str.contains(idgruplac)]['fecha_publicacion'].dropna()])
     #serie_fechas= pd.concat([serie_fechas,gruplac_basico[gruplac_basico['idgruplac']==idgruplac]['fecha_formacion'].dropna().dt.year])
     serie_fechas=serie_fechas.astype('object')
     serie_fechas=serie_fechas.value_counts().sort_index().astype('float64')
     #serie_fechas.iloc[0]=serie_fechas.iloc[0]-1 #fecha_formación
     serie_fechas.iloc[-1]=serie_fechas.iloc[-1]-1
-    serie_fechas.index=serie_fechas.index.to_timestamp().to_period('m')
+    serie_fechas.index=pd.PeriodIndex(serie_fechas.index, freq='M')
     serie_fechas=serie_fechas.reindex(pd.period_range(start=min(serie_fechas.index),end=max(serie_fechas.index)).to_list(),fill_value=0)
     return serie_fechas
 
@@ -243,26 +257,14 @@ def filtro_scopus_valor_general(parametro,valor): #grupos e suna lista de grupos
         idgruplacs=data[data['nombre'].isin(valor)]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     elif parametro=='Áreas':
-        list_aux=[]
-        for x in valor:
-            x=x.replace("(","")
-            x=x.replace(")","")
-            list_aux.append(x)
-        valor=list_aux
-        pattern=re.compile('|'.join(valor)).pattern
-        aux_data=gruplac_basico.copy().dropna(subset='areas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        idgruplacs=aux_data[aux_data['areas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
+        aux_data=gruplac_basico.copy().dropna(subset='areas')
+        mask=_token_mask(aux_data['areas'], valor)
+        idgruplacs=aux_data[mask]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     elif parametro=='Líneas de Investigación':
-        list_aux=[]
-        for x in valor:
-            x=x.replace("(","")
-            x=x.replace(")","")
-            list_aux.append(x)
-        valor=list_aux
-        pattern=re.compile('|'.join(valor)).pattern
-        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas').replace(to_replace={r'\(':'',r'\)':''},regex=True)
-        idgruplacs=aux_data[aux_data['lineas'].str.contains(pattern)]['idgruplac'].drop_duplicates(keep='first').to_list()
+        aux_data=fuente_dic['GRUPLAC']['Líneas de Investigación'].copy().dropna(subset='lineas')
+        mask=_token_mask(aux_data['lineas'], valor)
+        idgruplacs=aux_data[mask]['idgruplac'].drop_duplicates(keep='first').to_list()
     
     nombre_grupos=gruplac_basico[gruplac_basico['idgruplac'].isin(idgruplacs)]['nombre'].to_list()
     nombre_grupos=list(set(opciones_grupo_scopus).intersection(set(nombre_grupos))) #Solo grupos visibles en Scopus
@@ -346,7 +348,7 @@ def tree_author_all_scopus(data,elemento='Todos'): #sólo para aquellos elemento
     dataset_autores['autores']=dataset_autores['autores'].str.split(';')
     dataset_autores=dataset_autores.explode('autores')
     dataset_autores['autores']=dataset_autores['autores'].str.strip()
-    dataset_autores=dataset_autores['autores'].value_counts().reset_index().rename(columns={'index':'autores','autores':'count'})
+    dataset_autores=dataset_autores['autores'].value_counts().rename_axis('autores').reset_index(name='count')
     dataset_autores['percents']=(dataset_autores['count']*100)/sum(dataset_autores['count'])
     dataset_autores['autores']=dataset_autores['autores'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_autores['autores'].count()>30:
@@ -443,7 +445,7 @@ def tree_topic_element_scopus(data, elemento): #sólo para aquellos elementos co
     dataset_tema['tema']=dataset_tema['tema'].str.split(';')
     dataset_tema=dataset_tema.explode('tema')
     dataset_tema['tema']=dataset_tema['tema'].str.strip()
-    dataset_tema=dataset_tema['tema'].value_counts().reset_index().rename(columns={'index':'tema','tema':'count'})
+    dataset_tema=dataset_tema['tema'].value_counts().rename_axis('tema').reset_index(name='count')
     dataset_tema['percents']=(dataset_tema['count']*100)/sum(dataset_tema['count'])
     dataset_tema['tema']=dataset_tema['tema'].str.wrap(15,break_long_words=False).str.replace('\n','<br>')
     if dataset_tema['tema'].count()>30:
@@ -485,7 +487,7 @@ def collaboration_network(grupo_nombre,elemento='Todos'):
     net['idgruplac']=net['idgruplac'].apply(lambda x: net_break(x))
     net=net.explode('idgruplac')
     net['idgruplac']=net['idgruplac'].apply(lambda x: sorted(list(x)))
-    net=net['idgruplac'].value_counts().reset_index(drop=False, name='count')
+    net=net['idgruplac'].value_counts().rename_axis('index').reset_index(name='count')
     net=net[net['index'].apply(lambda x: ','.join(map(str, x))).str.contains(grupo)]
     net["from"] = net['index'].apply(lambda t:t[0].strip() if t[0].strip()==grupo else t[1].strip())
     net["to"] = net['index'].apply(lambda t:t[1].strip() if t[1].strip()!=grupo else t[0].strip())
@@ -561,7 +563,9 @@ def time_series_all_general_scopus(series,grupos,elemento='Todos'): #recibe time
             df_aux[grupos[i]]=serie['productos']
             df=pd.merge(df, df_aux, on="fecha",how='outer').sort_values(by='fecha').fillna(0)
             #df['fecha']=pd.to_datetime(df.fecha, format='%Y').dt.year
-    fig = px.line(df, x='fecha', y=df.columns, 
+    valor_columns=[column for column in df.columns if column != 'fecha']
+    df[valor_columns]=df[valor_columns].apply(pd.to_numeric, errors='coerce').fillna(0)
+    fig = px.line(df, x='fecha', y=valor_columns,
                   labels={
                       "fecha":"Años",
                       "value":axis_label})
@@ -997,7 +1001,7 @@ def callback_filter_individual_scopus(grupo, elemento, boton, image_url):
     else:
         if data.shape[0]==0:
             #arreglar
-            msj_alert_individual_scopus = 'No existen datos'
+            msj_alert_individual_scopus = 'El grupo seleccionado no tiene productos de este tipo. Pruebe con "Todos" u otro producto.'
             fade_alert_individual_scopus = True
             return kpi_all_scopus, indicators_group_scopus, products_element_group_scopus, kpi_scopus1, kpi_scopus2, kpi_scopus3, kpi_scopus4, kpi_scopus5, kpi_scopus6, dash_individual_scopus_graph1, div_scopus_figure1, dash_individual_scopus_graph2, div_scopus_figure2, dash_individual_scopus_graph3, div_scopus_figure3, dash_individual_scopus_graph4, div_scopus_figure4, dash_individual_scopus_graph5, div_scopus_figure5, dash_individual_scopus_graph6, div_scopus_figure6, titulo_individual_scopus1, titulo_individual_scopus2, titulo_individual_scopus3, titulo_individual_scopus4, titulo_individual_scopus5, msj_alert_individual_scopus, fade_alert_individual_scopus
     
@@ -1153,7 +1157,7 @@ def callback_filter_general(parametro, valor, elemento, boton):
             indices_top=0
         data=filtro_scopus_elemento_general(grupos_codigos_scopus,elemento)
         if data.shape[0]==0:
-            msj_alert_general_scopus = 'No existen datos'
+            msj_alert_general_scopus = 'No hay productos que coincidan con los filtros seleccionados. Ajuste los filtros e intente de nuevo.'
             fade_alert_general_scopus = True
             return dash_general_scopus_graph1,div_general_scopus_figure1, dash_general_scopus_graph2, div_general_scopus_figure2, dash_general_scopus_graph3,div_general_scopus_figure3, dash_general_scopus_graph4, div_general_scopus_figure4, dash_general_scopus_graph5, div_general_scopus_figure5, dash_general_scopus_graph6, div_general_scopus_figure6,titulo_general_scopus1,titulo_general_scopus2,titulo_general_scopus3,titulo_general_scopus4,titulo_general_scopus5,titulo_general_scopus6, msj_alert_general_scopus, fade_alert_general_scopus
     

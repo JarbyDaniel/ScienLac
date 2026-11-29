@@ -12,45 +12,20 @@ import plotly.graph_objects as go
 from lib.filter_gruplac import sidebar_gruplac
 
 layout = html.Div([
+        html.Div([sidebar_gruplac], className='analysis-sidebar'),
         html.Div(
             children=dcc.Loading(
             id="loading",
             children=[],
             type="cube",
             fullscreen=False,
-            style={'height':'100%', 'marginTop':'15rem','textAlign':'center', 'display':'flex', 'justifyContent':'space-around',"color":"black"}
-            ),id="div_gruplac",                          
+            style={'height':'100%', 'marginTop':'6rem','textAlign':'center', 'display':'flex', 'justifyContent':'space-around',"color":"black"}
+            ),id="div_gruplac", className='analysis-content',
         ),
-        dbc.Offcanvas(
-            sidebar_gruplac,
-            id="offcanvas",
-            keyboard = True,
-            close_button = False,
-            scrollable=True,
-            is_open=True,            
-        ),
-        html.Img(src="assets/img/filter.png",id="boton_filter_flex",n_clicks=0),
-        # dbc.Popover(
-        #     "Botón para ocultar y mostrar los filtros",
-        #     target="boton_filter_flex",
-        #     body=True,
-        #     trigger="hover",
-        #     style={'color':'black'}
-        # ),
-    ],className="dash-body-graph", style={"color": "black"},
+    ],className="dash-body-graph analysis-layout", style={"color": "black"},
 ) 
 
 #-----------------------------------Callbacks ---------------------------------
-@callback(
-    Output("offcanvas", "is_open"),
-    Input("boton_filter_flex", "n_clicks"),
-    [State("offcanvas", "is_open")],
-)
-def toggle_offcanvas(n1, is_open):
-    if n1:
-        return not is_open
-    return is_open
-
 @callback(
     Output('loading', 'children'),
     Input('tabs_filter_scienti', 'value'))

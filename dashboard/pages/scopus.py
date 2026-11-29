@@ -12,46 +12,20 @@ import plotly.graph_objects as go
 from lib.filter_scopus import sidebar_scopus
 
 layout = html.Div([
+    html.Div([sidebar_scopus], className='analysis-sidebar'),
     html.Div(
         children=dcc.Loading(
         id="loading_scopus",
         children=[],
         type="cube",
         fullscreen=False,
-        style={'height':'100%', 'marginTop':'15rem','textAlign':'center', 'display':'flex', 'justifyContent':'space-around',"color":"black"}
-        ),id="div_scopus",                          
+        style={'height':'100%', 'marginTop':'6rem','textAlign':'center', 'display':'flex', 'justifyContent':'space-around',"color":"black"}
+        ),id="div_scopus", className='analysis-content',
     ),
-    dbc.Offcanvas(
-        sidebar_scopus,
-        id="offcanvas_scopus",
-        keyboard = True,
-        close_button = False,
-        scrollable=True,
-        is_open=True,            
-    ),
-    html.Img(src="assets/img/filter_scopus.png",id="boton_filter_flex_scopus", n_clicks=0),
-    # dbc.Popover(
-    #     "Botón para ocultar y mostrar los filtros",
-    #     target="boton_filter_flex_scopus",
-    #     body=True,
-    #     trigger="hover",
-    #     style={'color':'black'}
-    # ),
-],className="dash-body-scopus", style={"color": "black"},
+],className="dash-body-scopus analysis-layout", style={"color": "black"},
 ) 
 
 #-----------------------------------Callbacks ---------------------------------
-@callback(
-    Output("offcanvas_scopus", "is_open"),
-    Input("boton_filter_flex_scopus", "n_clicks"),
-    [State("offcanvas_scopus", "is_open")],
-)
-def toggle_offcanvas_scopus(n1, is_open):
-    if n1:
-        return not is_open
-    return is_open
-
-
 @callback(
     Output('loading_scopus', 'children'),
     Input('tabs_filter_scopus', 'value'))
