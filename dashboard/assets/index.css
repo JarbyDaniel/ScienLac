@@ -8,7 +8,7 @@ body {
   margin: 0;
   height: 100vh;
   font-size: 1.4rem;
-  font-family: "Arial", cursive;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   color: white;
   background-color: #ffff;
   -webkit-font-smoothing: antialiased;
@@ -30,13 +30,13 @@ body {
     "main"
     "footer";
   grid-template-columns: 100%;
-  grid-template-rows: 12.4rem 1fr 3rem;
+  grid-template-rows: 10.8rem 1fr 3rem;
   height: 100vh;
 }
 header {
   grid-area: header;
   background-color: transparent;
-  height: 12.3rem;
+  height: 10.8rem;
   position: fixed;
   width: 100%;
   z-index: 1000;
@@ -108,13 +108,95 @@ header {
   background: #fff;
 }
 .dash-mainnav {
+  box-sizing: border-box;
+  width: 100%;
+  height: 6.4rem;
+  background-color: #08469b;
+  border-bottom: 4px solid #9f0002;
+}
+.dash-mainnav-inner {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  width: 100%;
-  height: 7rem;
-  background-color: #08469b;
-  border-bottom: 9px solid #9f0002;
+  justify-content: space-between;
+  gap: 18px;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.dash-mainnav-inner > div:first-child {
+  display: flex;
+  align-items: center;
+}
+#logo-icon {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  padding: 0;
+  object-fit: contain;
+}
+.dash-mainnav-inner .rightOptions {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  margin: 0;
+  line-height: 1.15;
+  text-align: left;
+}
+.dashboard-eyebrow {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #cfe0f8;
+}
+.dashboard-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+}
+.dash-mainnav-inner .headerRight {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-left: auto;
+}
+.dash-mainnav-inner .navbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dash-mainnav-inner .nav-item {
+  margin: 0;
+}
+.dash-mainnav-inner .nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #dbe6f7;
+  font-size: 1.4rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dash-mainnav-inner .nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+}
+.dash-mainnav-inner .nav-link:visited {
+  color: #dbe6f7;
+  background: transparent;
+}
+.dash-mainnav-inner .asideMenuActivator {
+  display: flex;
+  align-items: center;
+  width: auto;
+  padding: 0 0 0 8px;
+}
+#info-icon {
+  height: 24px;
+  padding: 0;
 }
 @media (max-width: 640px) {
   .dash-unified-nav .unified-nav-inner { padding: 0 10px; }
@@ -725,13 +807,55 @@ p {
   }
 }
 #logo-icon {
-  height: 7rem;
+  height: 32px;
   padding: 0;
-  margin-left: 4rem;
+  margin-left: 0;
 }
 #info-icon {
-  height: 3rem;
+  height: 24px;
   padding: 0;
+}
+.dash-sidebar {
+  margin-left: 16px;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+  opacity: 1;
+}
+.dash-sidebar h2 {
+  margin-top: 0;
+  font-size: 1.6rem;
+  line-height: 1.35;
+}
+.dash-sidebar h4 {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+.dash-sidebar hr {
+  margin: 12px 0;
+  border-color: rgba(255, 255, 255, .25);
+}
+.dash-sidebar input,
+.dash-sidebar select,
+.dash-sidebar textarea {
+  height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #d7dee8;
+  border-radius: 8px;
+  box-shadow: none;
+  background: #fff;
+  color: #1f2937 !important;
+}
+#button_state,
+#button_group_filter_indiv,
+#button_group_filter_group,
+#button_scopus_filter_indiv,
+#button_scopus_filter_group {
+  margin: 12px 0 0;
+  padding: 9px 18px;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 1.4rem;
 }
 /*************************************************************************/
 /******************************** Responsive Code ************************/
@@ -778,8 +902,8 @@ p {
     left: 5%;
   }
   #logo-icon {
-    height: 7rem;
-    margin-right: 1rem;
+    height: 32px;
+    margin-right: 10px;
   }
   .card-score-container {
     width: 95%;

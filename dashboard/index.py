@@ -61,9 +61,13 @@ app.layout = html.Div([
                 className='dash-unified-nav',
             ),
             html.Div(
-                [
+                html.Div(
+                    [
             html.Div([dcc.Link(html.Img(src=APP_LOGO, id='logo-icon'), href=dash_href('/'))]),
-            html.Div("ScienLac", className="rightOptions"),
+            html.Div([
+                html.Span("Dashboard", className="dashboard-eyebrow"),
+                html.Span("ScienLac", className="dashboard-title"),
+            ], className="rightOptions"),
             html.Div([
                 html.Ul([
                     html.Li([
@@ -123,8 +127,10 @@ app.layout = html.Div([
                     ],className='asideMenu-content')
                 ], className='asideMenu')
                 ], className='asideMenuActivator'),
-                ],
-                className='dash-mainnav row',
+                    ],
+                    className='dash-mainnav-inner',
+                ),
+                className='dash-mainnav',
             ),
         ],
         className='dashboard-header',

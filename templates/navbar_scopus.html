@@ -1,29 +1,19 @@
 {% include '_unified_nav.html' %}
-<div class="navbar navbar-dark bg-dark" style="background-color: #d38135;" role="navigation" >
-    <div class="container" style="max-width: 90rem;">
-        <div class="navbar-header">           
-            <a class="navbar-brand" href="{{ url_for('extractor') }}">
-                <div class="logo_static" id="logo_static" style="display:block;">
-                    <img src="{{ url_for('static',filename='images/logo.png') }}"
-                    alt="logo jack">
-                </div>
-                <div class="logo_load" id="logo_load" style="display:none;">
-                    <div class="loaderLogo">                
-                        <div class="inner one"></div>
-                        <div class="inner two"></div>
-                        <div class="inner three"></div>
-                    </div>
-                </div>
-            </a>
+<div class="platform-bar">
+    <div class="platform-inner">
+        <a class="platform-brand" href="{{ url_for('extractor') }}">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ScienLac">
+            <span class="platform-copy">
+                <span class="platform-eyebrow">Extractor</span>
+                <span class="platform-title">Scopus</span>
+            </span>
+        </a>
+        <div class="platform-actions">
+            <button type="button" class="platform-action"
+                    data-toggle="modal" data-target="#myModal">Instrucciones</button>
+            {% if apikey or token %}
+            <a class="platform-action" href="{{ url_for('logout') }}">Cerrar sesión</a>
+            {% endif %}
         </div>
-        <div class="navbar-text">
-            <h4 class="navbar-text">Extractor Scopus / Dashboard Analytics</h4>            
-            <ul class="nav navbar-nav pull-xs-right">
-                <li class="nav-item custom-orange" data-toggle="modal" data-target="#myModal"><a href="#">Instrucciones</a></li>
-                {% if apikey or token %}
-                    <li class="nav-item custom-orange"><a href="{{ url_for('logout') }}">Cerrar sesión</a></li> 
-                {% endif %}
-            </ul>
-        </div>        
     </div>
 </div>

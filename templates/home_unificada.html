@@ -7,115 +7,151 @@
     <link rel="shortcut icon" href="/static/images/logo.png">
     <style>
         :root {
-            --ink: #172033;
-            --muted: #5c667a;
+            --ink: #182235;
+            --muted: #5b6577;
+            --line: #e2e8f0;
+            --page: #f4f7fb;
             --blue: #3065b4;
             --orange: #d38135;
             --green: #0f766e;
         }
         * { box-sizing: border-box; }
+        html { scrollbar-gutter: stable; }
         body {
             margin: 0;
             min-height: 100vh;
             font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             color: var(--ink);
-            background: #eef2f8;
+            background: var(--page);
         }
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-            padding: 28px 8vw;
-            color: #fff;
-            background: linear-gradient(120deg, #0d2348, #1e4d8c);
+        .hub-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 48px 20px 64px;
         }
-        header h1 { margin: 0 0 6px; font-size: 28px; }
-        header p { margin: 0; color: #c9d8ef; }
-        header img { width: 64px; height: 64px; object-fit: contain; }
-        main { max-width: 1100px; margin: 0 auto; padding: 42px 20px 60px; }
-        .intro { margin: 0 0 26px; color: var(--muted); }
+        .hub-hero {
+            max-width: 760px;
+            margin: 0 0 30px;
+        }
+        .hub-eyebrow {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .hub-hero h1 {
+            margin: 0 0 10px;
+            font-size: 34px;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        .hub-hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.6;
+        }
         .cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 22px;
+            gap: 20px;
         }
         .card {
             display: flex;
             flex-direction: column;
-            padding: 26px;
-            border-top: 6px solid var(--accent);
-            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--accent);
+            border-radius: 12px;
             background: #fff;
-            box-shadow: 0 12px 30px rgba(23, 32, 51, .10);
         }
-        .card h2 { margin: 10px 0 8px; font-size: 22px; }
-        .card p { flex: 1; margin: 0 0 20px; color: var(--muted); line-height: 1.5; }
+        .card h2 {
+            margin: 14px 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .card p {
+            flex: 1;
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
         .badge {
             align-self: flex-start;
             padding: 4px 10px;
             border-radius: 999px;
             color: var(--accent);
-            background: color-mix(in srgb, var(--accent) 12%, white);
-            font-size: 12px;
+            background: #f1f5f9;
+            font-size: 11px;
             font-weight: 700;
             letter-spacing: .06em;
             text-transform: uppercase;
         }
         .button {
             align-self: flex-start;
-            padding: 10px 18px;
-            border-radius: 9px;
+            padding: 10px 16px;
+            border-radius: 8px;
             color: #fff;
             background: var(--accent);
+            font-size: 14px;
             font-weight: 600;
             text-decoration: none;
         }
-        .button:hover { filter: brightness(.92); }
-        footer { padding: 0 20px 40px; color: var(--muted); text-align: center; font-size: 13px; }
+        .button:hover,
+        .button:focus {
+            color: #fff;
+            text-decoration: none;
+            filter: brightness(.94);
+        }
+        .hub-footer {
+            padding: 0 20px 32px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
     {% include '_unified_nav.html' %}
 
-    <header>
-        <div>
+    <main class="hub-main">
+        <section class="hub-hero">
+            <span class="hub-eyebrow">Plataforma bibliométrica</span>
             <h1>ScienLac</h1>
-            <p>Una sola interfaz para CvLAC, GrupLAC, Scopus y el dashboard.</p>
-        </div>
-        <img src="/static/images/logo.png" alt="Logo">
-    </header>
-
-    <main>
-        <p class="intro">
-            Seleccione la plataforma desde la que desea extraer informacion.
-            Cada seccion conserva los formularios y opciones originales.
-        </p>
+            <p>
+                Seleccione la sección que desea utilizar. Los extractores y el
+                dashboard comparten la misma interfaz y los mismos datos.
+            </p>
+        </section>
 
         <div class="cards">
             <section class="card" style="--accent: var(--blue);">
                 <span class="badge">Scienti</span>
                 <h2>CvLAC y GrupLAC</h2>
                 <p>Extraiga perfiles de investigadores, grupos y sus productos desde las plataformas de MinCiencias.</p>
-                <a class="button" href="/scienti/">Abrir extractor Scienti</a>
+                <a class="button" href="/scienti/">Abrir extractor</a>
             </section>
 
             <section class="card" style="--accent: var(--orange);">
                 <span class="badge">Scopus</span>
                 <h2>Scopus</h2>
                 <p>Consulte autores y productos de Scopus usando el Apikey y el token institucional.</p>
-                <a class="button" href="/scopus/">Abrir extractor Scopus</a>
+                <a class="button" href="/scopus/">Abrir extractor</a>
             </section>
 
             <section class="card" style="--accent: var(--green);">
                 <span class="badge">Dashboard</span>
-                <h2>Dashboard analitico</h2>
-                <p>Visualice los datos extraidos y preprocesados en el tablero de analisis bibliometrico.</p>
+                <h2>Dashboard bibliométrico</h2>
+                <p>Visualice los datos extraidos y preprocesados en el tablero de análisis bibliométrico.</p>
                 <a class="button" href="/dashboard/">Abrir dashboard</a>
             </section>
         </div>
     </main>
 
-    <footer>Research Groups Analytics Dashboard</footer>
+    <footer class="hub-footer">ScienLac</footer>
 </body>
 </html>
