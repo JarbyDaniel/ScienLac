@@ -2,7 +2,7 @@ from datetime import date
 import ast
 
 from dash import dcc
-from dash import html, Input, Output, callback, dash_table, State
+from dash import html, Input, Output, callback, clientside_callback, dash_table, State
 import pandas as pd
 from functions.csv_importer import referencias, caracteristicas
 
@@ -21,6 +21,7 @@ table_explorer = dcc.Loading(
                     data=[],
                     columns=None,
                     page_size=50,
+                    page_action='native',
                     sort_action='native',
                     export_format='csv',
                     export_headers='display',
@@ -74,10 +75,20 @@ layout = html.Div([
         html.Div([
             html.Div([
                 html.H2("Explorador de datos"),
-                html.P("Consulte, ordene y filtre los registros extraídos."),
+                html.P("Consulte, ordene y filtre los registros con el buscador general."),
             ]),
             html.Span("0 registros", id='result-count', className='explorer-count'),
         ], className='explorer-header'),
+        html.Div(
+            dcc.Input(
+                id='table_search',
+                type='search',
+                placeholder='Buscar en toda la tabla',
+                className='explorer-search-input',
+                disabled=True,
+            ),
+            className='explorer-search',
+        ),
         html.Div([
             html.H3("Seleccione un tipo de producto", id='explorer-empty-title'),
             html.P(
@@ -86,6 +97,7 @@ layout = html.Div([
             ),
         ], id='explorer-empty', className='explorer-empty'),
         table_explorer,
+        dcc.Store(id='table-store'),
     ], className='explorer-panel'),
 ], className='dash-body explorer-layout', style={"color": "black"})
 
@@ -218,9 +230,18 @@ def filter_inputs_contructor(inicial, final, caracteristica):
         fechas = str((inicial, final))
     return fechas
 
-@callback(Output('button_state', 'disabled'), Input('filter_element', 'value'))
+@callback(
+    Output('button_state', 'disabled'),
+    Output('table_search', 'disabled'),
+    Input('filter_element', 'value'),
+)
 def toggle_filter_button(elemento):
-    return elemento is None
+    return elemento is None, elemento is None
+
+
+@callback(Output('table_search', 'value'), Input('filter_element', 'value'), prevent_initial_call=True)
+def clear_search(elemento):
+    return ''
 
 
 def _empty_result(title, message):
@@ -330,3 +351,64 @@ def display(boton, fuente, elemento, caracteristica, entrada):
         '',
     )
 
+
+
+clientside_callback(
+    """
+    function(data) {
+        if (window.__explorerSkipCache) {
+            window.__explorerSkipCache = false;
+            return window.dash_clientside.no_update;
+        }
+        window.__explorerFullData = data;
+        return data;
+    }
+    """,
+    Output('table-store', 'data'),
+    Input('table_date', 'data'),
+)
+
+clientside_callback(
+    """
+    function(search, data, elemento) {
+        const no_update = window.dash_clientside.no_update;
+        if (!elemento || data === null || data === undefined) {
+            return [no_update, no_update, no_update, no_update, no_update, no_update];
+        }
+        const normalize = function (value) {
+            return (value === null || value === undefined ? '' : String(value))
+                .normalize('NFD')
+                .replace(/[\\u0300-\\u036f]/g, '')
+                .toLowerCase();
+        };
+        const query = normalize(search);
+        const rows = query
+            ? data.filter(function (row) {
+                return Object.values(row).some(function (value) {
+                    return normalize(value).includes(query);
+                });
+            })
+            : data;
+        window.__explorerSkipCache = true;
+        const count = rows.length.toLocaleString('es-CO') + ' registros';
+        return [
+            rows,
+            count,
+            rows.length ? {display: 'none'} : {display: 'flex'},
+            rows.length ? {display: 'block'} : {display: 'none'},
+            rows.length ? '' : 'Sin coincidencias',
+            rows.length ? '' : 'No se encontraron registros con esa búsqueda.'
+        ];
+    }
+    """,
+    Output('table_date', 'data', allow_duplicate=True),
+    Output('result-count', 'children', allow_duplicate=True),
+    Output('explorer-empty', 'style', allow_duplicate=True),
+    Output('explorer-table-wrap', 'style', allow_duplicate=True),
+    Output('explorer-empty-title', 'children', allow_duplicate=True),
+    Output('explorer-empty-message', 'children', allow_duplicate=True),
+    Input('table_search', 'value'),
+    State('table-store', 'data'),
+    State('filter_element', 'value'),
+    prevent_initial_call=True,
+)

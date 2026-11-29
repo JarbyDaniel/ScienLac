@@ -4,7 +4,8 @@
         'Select All': 'Seleccionar todo',
         'Deselect All': 'Deseleccionar todo',
         'No results found': 'Sin resultados',
-        'Loading...': 'Cargando...'
+        'Loading...': 'Cargando...',
+        'Export': 'Exportar'
     };
     const modebarMap = {
         'Download plot as a png': 'Descargar como PNG',
@@ -22,6 +23,10 @@
     function localize() {
         document.querySelectorAll('input.dash-dropdown-search').forEach(function (input) {
             if (input.placeholder !== 'Buscar') input.placeholder = 'Buscar';
+        });
+
+        document.querySelectorAll('#table_date .export').forEach(function (button) {
+            if (button.textContent.trim() === 'Export') button.textContent = 'Exportar';
         });
 
         document.querySelectorAll('.dash-dropdown-actions button').forEach(function (button) {
