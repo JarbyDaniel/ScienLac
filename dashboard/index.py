@@ -5,6 +5,7 @@ import dash
 import os
 import flask
 
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 server = flask.Flask(__name__) # flask server creation
 
@@ -134,5 +135,7 @@ def loadpage(path_route):
         return page404.layout
 
 if __name__ == '__main__':
-    #app.run_server(host='10.55.4.73', port=8051,debug=False)
-    app.run_server(host='localhost', port=8051,debug=True)
+    host = os.getenv('APP_HOST', os.getenv('HOST', 'localhost'))
+    port = int(os.getenv('DASH_PORT', '8051'))
+    debug = os.getenv('FLASK_DEBUG', '0').lower() in ('1', 'true', 'yes')
+    app.run_server(host=host, port=port, debug=debug)

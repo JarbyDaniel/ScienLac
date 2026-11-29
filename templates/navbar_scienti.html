@@ -1,0 +1,26 @@
+{% include '_unified_nav.html' %}
+<div class="navbar navbar-light" style="background-color: #3065b4;" role="navigation" >
+    <div class="container" style="max-width: 90rem;">
+        <div class="navbar-header">           
+            <a class="navbar-brand" href="{{ url_for('extractor') }}">
+                <div class="logo_static" id="logo_static" style="display:block;">
+                    <img src="{{ url_for('static',filename='images/logo.png') }}"
+                    alt="logo jack">
+                </div>
+                <div class="logo_load" id="logo_load" style="display:none;">
+                    <div class="loaderLogo">                
+                        <div class="inner one"></div>
+                        <div class="inner two"></div>
+                        <div class="inner three"></div>
+                    </div>
+                </div>                
+            </a>
+        </div>
+        <div class="navbar-text">
+            <h4 class="navbar-text">Extractor Scienti Dashboard Analytics</h4>            
+            <ul class="nav navbar-nav pull-xs-right">
+                <li class="nav-item custom-blue" data-toggle="modal" data-target="#myModal"><a href="#">Instrucciones</a></li>
+            </ul>
+        </div>        
+    </div>
+</div>

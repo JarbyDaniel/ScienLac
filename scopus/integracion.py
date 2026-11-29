@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import warnings
 #from scopus.controllers.ProductosController import ProductosController 
-from pandas.core.common import SettingWithCopyWarning 
+from pandas.errors import SettingWithCopyWarning
 warnings.simplefilter(action="ignore", category=SettingWithCopyWarning)
 ###############################
 #INTEGRACIÓN DE MODULOS PARA DATOS DE GRUPOS DE INVESTIGACIÓN

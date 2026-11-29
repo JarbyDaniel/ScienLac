@@ -4,6 +4,7 @@ from scopus.Scientopy import Scientopy
 
 import pandas as pd
 import sys
+import os
 import requests
 import json
 from requests.exceptions import ConnectionError
@@ -65,13 +66,13 @@ def not_found(error):
 @app.route('/logout')
 def logout():
     session.clear()
-    return make_response(redirect('/'))
+    return make_response(redirect(url_for('index')))
 
 @app.route('/')
 def index():
     session.permanent = False
     user_ip = request.remote_addr
-    response = make_response(redirect('/home_scopus'))
+    response = make_response(redirect(url_for('home')))
     session['user_ip'] = user_ip
     return response
 
@@ -219,5 +220,8 @@ def scopus():
 
 #Cambia de puerto de flask siempre que se ejecute directamente el main y no se exporte como un módulo
 if __name__ == "__main__":
-    app.config['ENV'] = 'development'
-    app.run(host='127.0.0.1', port=5005, threaded=True, debug=True)
+    debug = os.getenv('FLASK_DEBUG', '0').lower() in ('1', 'true', 'yes')
+    host = os.getenv('APP_HOST', os.getenv('HOST', '127.0.0.1'))
+    port = int(os.getenv('SCOPUS_PORT', '5005'))
+    app.config['ENV'] = 'development' if debug else 'production'
+    app.run(host=host, port=port, threaded=True, debug=debug)

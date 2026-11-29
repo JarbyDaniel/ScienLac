@@ -1,0 +1,11 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.env
+*.pem
+scopus/key.txt
+BD
+dashboard/assets/img/network_temp
+cvlac/chromedriver
+cvlac/WebDriver

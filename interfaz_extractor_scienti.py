@@ -4,6 +4,7 @@ from cvlac.util import get_lxml
 
 import pandas as pd
 import sys
+import os
 import requests
 import json
 from requests.exceptions import ConnectionError
@@ -97,7 +98,7 @@ def not_found(error):
 def index():
     user_ip = request.remote_addr
 
-    response = make_response(redirect('/extractor_scienti'))
+    response = make_response(redirect(url_for('extractor')))
     session_flask['user_ip'] = user_ip
 
     return response
@@ -502,5 +503,8 @@ def scopus():
 
 #Cambia de puerto de flask siempre que se ejecute directamente el main y no se exporte como un módulo
 if __name__ == "__main__":
-    app.config['ENV'] = 'development'
-    app.run(host='127.0.0.1', port=5006, threaded=True, debug=True)
+    debug = os.getenv('FLASK_DEBUG', '0').lower() in ('1', 'true', 'yes')
+    host = os.getenv('APP_HOST', os.getenv('HOST', '127.0.0.1'))
+    port = int(os.getenv('SCIENTI_PORT', '5006'))
+    app.config['ENV'] = 'development' if debug else 'production'
+    app.run(host=host, port=port, threaded=True, debug=debug)

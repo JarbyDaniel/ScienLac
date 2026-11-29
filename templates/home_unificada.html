@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Extractor Scienti / Scopus</title>
+    <link rel="shortcut icon" href="/static/images/logo.png">
+    <style>
+        :root {
+            --ink: #172033;
+            --muted: #5c667a;
+            --blue: #3065b4;
+            --orange: #d38135;
+            --green: #0f766e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--ink);
+            background: #eef2f8;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 28px 8vw;
+            color: #fff;
+            background: linear-gradient(120deg, #0d2348, #1e4d8c);
+        }
+        header h1 { margin: 0 0 6px; font-size: 28px; }
+        header p { margin: 0; color: #c9d8ef; }
+        header img { width: 64px; height: 64px; object-fit: contain; }
+        main { max-width: 1100px; margin: 0 auto; padding: 42px 20px 60px; }
+        .intro { margin: 0 0 26px; color: var(--muted); }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+        .card {
+            display: flex;
+            flex-direction: column;
+            padding: 26px;
+            border-top: 6px solid var(--accent);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 12px 30px rgba(23, 32, 51, .10);
+        }
+        .card h2 { margin: 10px 0 8px; font-size: 22px; }
+        .card p { flex: 1; margin: 0 0 20px; color: var(--muted); line-height: 1.5; }
+        .badge {
+            align-self: flex-start;
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, white);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+        .button {
+            align-self: flex-start;
+            padding: 10px 18px;
+            border-radius: 9px;
+            color: #fff;
+            background: var(--accent);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .button:hover { filter: brightness(.92); }
+        footer { padding: 0 20px 40px; color: var(--muted); text-align: center; font-size: 13px; }
+    </style>
+</head>
+<body>
+    {% include '_unified_nav.html' %}
+
+    <header>
+        <div>
+            <h1>Extractor Scienti / Scopus</h1>
+            <p>Una sola interfaz para CvLAC, GrupLAC y Scopus.</p>
+        </div>
+        <img src="/static/images/logo.png" alt="Logo">
+    </header>
+
+    <main>
+        <p class="intro">
+            Seleccione la plataforma desde la que desea extraer informacion.
+            Cada seccion conserva los formularios y opciones originales.
+        </p>
+
+        <div class="cards">
+            <section class="card" style="--accent: var(--blue);">
+                <span class="badge">Scienti</span>
+                <h2>CvLAC y GrupLAC</h2>
+                <p>Extraiga perfiles de investigadores, grupos y sus productos desde las plataformas de MinCiencias.</p>
+                <a class="button" href="/scienti/">Abrir extractor Scienti</a>
+            </section>
+
+            <section class="card" style="--accent: var(--orange);">
+                <span class="badge">Scopus</span>
+                <h2>Scopus</h2>
+                <p>Consulte autores y productos de Scopus usando el Apikey y el token institucional.</p>
+                <a class="button" href="/scopus/">Abrir extractor Scopus</a>
+            </section>
+
+            <section class="card" style="--accent: var(--green);">
+                <span class="badge">Dashboard</span>
+                <h2>Dashboard analitico</h2>
+                <p>Visualice los datos extraidos y preprocesados en el tablero de analisis bibliometrico.</p>
+                <a class="button" href="{{ dashboard_url }}" target="_blank" rel="noopener">Abrir dashboard</a>
+            </section>
+        </div>
+    </main>
+
+    <footer>Research Groups Analytics Dashboard</footer>
+</body>
+</html>

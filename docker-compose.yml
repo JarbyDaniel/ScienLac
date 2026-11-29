@@ -1,0 +1,56 @@
+name: scienlac
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./BD:/docker-entrypoint-initdb.d/dumps:ro
+      - ./docker/init-db.sh:/docker-entrypoint-initdb.d/00-init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      CVLAC_DB: cvlacdb
+      GRUPLAC_DB: gruplacdb
+      SCOPUS_DB: scopusdb
+      APP_HOST: 0.0.0.0
+      DASH_PORT: 8051
+      EXTRACTOR_PORT: 5000
+      FLASK_DEBUG: ${FLASK_DEBUG:-0}
+      DB_WAIT_TIMEOUT: ${DB_WAIT_TIMEOUT:-120}
+      SCOPUS_API_KEY: ${SCOPUS_API_KEY:-}
+      SCOPUS_INST_TOKEN: ${SCOPUS_INST_TOKEN:-}
+    ports:
+      - "${DASHBOARD_HOST_PORT:-8051}:8051"
+      - "${EXTRACTOR_HOST_PORT:-5000}:5000"
+    volumes:
+      - dashboard_data:/app/dashboard/assets/data
+    command: ["up"]
+    restart: unless-stopped
+    stop_grace_period: 15s
+
+volumes:
+  postgres_data:
+  dashboard_data:

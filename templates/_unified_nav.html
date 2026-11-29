@@ -1,0 +1,160 @@
+{% if config.UNIFIED_INTERFACE %}
+<style>
+    .unified-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1050;
+        color: #e8eef7;
+        background: #0d1b2e;
+        box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+    }
+    .unified-nav-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px 18px;
+        max-width: 90rem;
+        margin: 0 auto;
+        padding: 8px 20px;
+    }
+    .unified-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .unified-brand img {
+        width: 30px;
+        height: 30px;
+        max-width: none;
+        object-fit: contain;
+    }
+    .unified-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+    }
+    .unified-links a {
+        padding: 8px 13px;
+        border-radius: 8px;
+        color: #c7d4e8;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    }
+    .unified-links a:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, .1);
+        transform: translateY(-1px);
+    }
+    .unified-links a.active {
+        color: #0d1b2e;
+        background: #fff;
+    }
+    .unified-links a.dashboard-link {
+        color: #9fe7d8;
+    }
+    .unified-links a.dashboard-link:hover {
+        color: #052e2b;
+        background: #9fe7d8;
+    }
+    #nav-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 2000;
+        width: 0;
+        height: 3px;
+        opacity: 0;
+        background: linear-gradient(90deg, #38bdf8, #34d399);
+        transition: opacity .15s ease;
+    }
+    body.is-navigating #nav-progress {
+        opacity: 1;
+        animation: nav-progress 9s cubic-bezier(.1, .7, .2, 1) forwards;
+    }
+    @keyframes nav-progress {
+        0% { width: 0; }
+        55% { width: 70%; }
+        100% { width: 92%; }
+    }
+    @media (max-width: 640px) {
+        .unified-nav-inner { padding: 8px 10px; }
+        .unified-brand span { display: none; }
+        .unified-links a { padding: 7px 9px; font-size: 13px; }
+    }
+</style>
+
+<nav class="unified-nav" aria-label="Navegacion principal">
+    <div class="unified-nav-inner">
+        <a class="unified-brand" href="/">
+            <img src="/static/images/logo.png" alt="">
+            <span>Extractor Scienti / Scopus</span>
+        </a>
+        <div class="unified-links">
+            <a href="/" class="{{ 'active' if unified_active_page == 'home' else '' }}"
+               {% if unified_active_page == 'home' %}aria-current="page"{% endif %}>Inicio</a>
+            <a href="/scienti/" class="{{ 'active' if unified_active_page == 'scienti' else '' }}"
+               {% if unified_active_page == 'scienti' %}aria-current="page"{% endif %}>Scienti</a>
+            <a href="/scopus/" class="{{ 'active' if unified_active_page == 'scopus' else '' }}"
+               {% if unified_active_page == 'scopus' %}aria-current="page"{% endif %}>Scopus</a>
+            <a href="{{ unified_dashboard_url or '#' }}" target="_blank" rel="noopener"
+               class="dashboard-link">Dashboard</a>
+        </div>
+    </div>
+</nav>
+<div id="nav-progress"></div>
+
+<script>
+(function () {
+    function startNavigation() {
+        document.body.classList.add('is-navigating');
+    }
+    function finishNavigation() {
+        document.body.classList.remove('is-navigating');
+    }
+
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('a');
+        if (!link || event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.target === '_blank' || link.hasAttribute('download')) return;
+
+        var href = link.getAttribute('href');
+        if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0) return;
+
+        var target = new URL(link.href, window.location.href);
+        if (target.origin !== window.location.origin) return;
+        startNavigation();
+    });
+
+    document.addEventListener('submit', function (event) {
+        if (!event.defaultPrevented) startNavigation();
+    });
+
+    var prefetched = {};
+    function prefetch(link) {
+        var target = new URL(link.href, window.location.href);
+        if (target.origin !== window.location.origin || prefetched[target.href]) return;
+        prefetched[target.href] = true;
+        var hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.href = target.href;
+        document.head.appendChild(hint);
+    }
+
+    document.addEventListener('mouseover', function (event) {
+        var link = event.target.closest('.unified-links a');
+        if (link) prefetch(link);
+    });
+
+    window.addEventListener('pageshow', finishNavigation);
+    window.addEventListener('load', finishNavigation);
+})();
+</script>
+{% endif %}
