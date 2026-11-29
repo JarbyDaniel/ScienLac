@@ -68,29 +68,32 @@ For Scopus credentials, set `SCOPUS_API_KEY` and `SCOPUS_INST_TOKEN` in `.env`
 
 ## Orchestrator
 
-`orchestator.py` starts, supervises and runs the project tasks:
+`orchestator.py` only starts and supervises the unified application:
 
 ```bash
-    python orchestator.py up          # unified interface (extractors + dashboard)
-    python orchestator.py extractor   # foreground unified interface
-    python orchestator.py extract     # bulk extraction (main.py)
-    python orchestator.py preprocess  # preprocessing (preprocessing.py)
-    python orchestator.py pipeline    # extract + preprocess
-    python orchestator.py status      # service and database status
-    python orchestator.py docker up   # docker compose up --build -d
-    python orchestator.py docker logs -f
+    python orchestator.py
 ```
 
-Inside Docker:
+Options: `--no-restart`, `--no-seed`, `--no-db-wait` and `--db-timeout`.
+Extraction and preprocessing are not run from the orchestrator; they are
+launched from the main menu.
 
-```bash
-    docker compose exec app python orchestator.py status
-    docker compose exec app python orchestator.py preprocess
-    docker compose run --rm app extract    # or: pipeline
-```
+### Running processes from the home page
 
-After running `preprocess`, restart the `app` container so the dashboard loads
-the new CSV files: `docker compose restart app`.
+The main menu includes a **Procesos de datos** panel to run, without using the
+terminal:
+
+- Bulk extraction (`main.py`).
+- Preprocessing (`preprocessing.py`).
+- Full pipeline (extraction + preprocessing).
+
+Scopus credentials can be entered for a single run (they are not stored) or
+configured in `.env`. The panel shows live status and logs, allows stopping the
+job, and after preprocessing offers a button to restart the interface so the
+dashboard loads the new CSV files.
+
+Inside Docker the same interface is used; `docker compose logs -f app` shows
+the application logs.
 
 Database connection can be configured with `DB_HOST`, `DB_PORT`, `DB_USER`,
 `DB_PASSWORD` and `CVLAC_DATABASE_URL` / `GRUPLAC_DATABASE_URL` /
@@ -133,30 +136,19 @@ A section called "Explore data" is integrated with the objective of inspecting t
 
 ## Instructions for running the project
 
-To extract data from CvLAC, Gruplac and Scopus in bulk (use for administrators), run the following command:
+Start the application with the orchestrator:
 
 ```bash
-    python main.py    
+    python orchestator.py
 ```
-After the extraction, the data preprocessing is executed with the following command:
 
-```bash
-    python preprocessing.py
-```
-To extract CvLAC, Gruplac and Scopus data on demand (with user interface), run
-the unified interface:
+Open `127.0.0.1:5000` for the main menu. From **Inicio > Procesos de datos**
+you can run the bulk extraction (`main.py`), the preprocessing
+(`preprocessing.py`) or the full pipeline. The same menu provides access to the
+CvLAC/GrupLAC extractor, the Scopus extractor and the dashboard.
 
-```bash
-  python interfaz_unificada.py
-```
-Open `127.0.0.1:5000` for the main menu, `127.0.0.1:5000/scienti/` for
-CvLAC/GrupLAC, `127.0.0.1:5000/scopus/` for Scopus or
-`127.0.0.1:5000/dashboard/` for the dashboard.
-
-The original standalone interfaces are still available with
-`python interfaz_extractor_scienti.py` (port 5006),
-`python interfaz_extractor_scopus.py` (port 5005) and
-`python dashboard/index.py` (port 8051).
+In Docker, start everything with `docker compose up --build -d` and use the
+same home page at `http://localhost:5000`.
 
 ---
 
@@ -185,8 +177,8 @@ Example used for the Department of Cauca:
 
 ## Authors
 
-- [Edison Alexander Mosquera Perdomo](https://www.github.com/alexper11)
 - [Jarby Daniel Salazar Galindez](https://www.github.com/jarbydaniel)
+- [Edison Alexander Mosquera Perdomo](https://www.github.com/alexper11)
 
 ## License
 

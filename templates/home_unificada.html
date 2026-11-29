@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ process_csrf }}">
     <title>ScienLac</title>
     <link rel="shortcut icon" href="/static/images/logo.png">
     <style>
@@ -94,12 +95,15 @@
         .button {
             align-self: flex-start;
             padding: 10px 16px;
+            border: 0;
             border-radius: 8px;
             color: #fff;
-            background: var(--accent);
+            background: var(--accent, var(--blue));
+            font-family: inherit;
             font-size: 14px;
             font-weight: 600;
             text-decoration: none;
+            cursor: pointer;
         }
         .button:hover,
         .button:focus {
@@ -107,11 +111,195 @@
             text-decoration: none;
             filter: brightness(.94);
         }
+        .button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+        .button.secondary {
+            border: 1px solid var(--line);
+            color: var(--ink);
+            background: #fff;
+        }
+        .button.secondary:hover,
+        .button.secondary:focus {
+            color: var(--ink);
+            background: #f8fafc;
+            filter: none;
+        }
+        .processes {
+            margin-top: 32px;
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+        .processes-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+        .processes-head h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .processes-head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .process-state {
+            min-width: 160px;
+            text-align: right;
+        }
+        .state-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            color: #475569;
+            background: #eef2f7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .state-badge.running {
+            color: #1e4b7a;
+            background: #e8f1fb;
+        }
+        .state-badge.success {
+            color: #166534;
+            background: #e8f6ef;
+        }
+        .state-badge.error {
+            color: #991b1b;
+            background: #fdecec;
+        }
+        .process-step {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .credentials {
+            margin: 0 0 18px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+        .credentials summary {
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .credentials p {
+            margin: 8px 0 12px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .credentials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .credentials label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #394456;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .credentials input {
+            height: 38px;
+            padding: 8px 10px;
+            border: 1px solid #d7dee8;
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+        }
+        .credentials input:focus {
+            border-color: var(--blue);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(48, 101, 180, .14);
+        }
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        .process-item {
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+        .process-item p {
+            flex: 1;
+            margin: 6px 0 16px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .process-label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .process-log-wrap {
+            margin-top: 18px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .process-log-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .process-log-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .process-log-actions .button {
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+        #process-log {
+            max-height: 240px;
+            margin: 0;
+            padding: 14px;
+            overflow: auto;
+            background: #0d1b2e;
+            color: #dbe6f7;
+            font: 12px/1.5 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            white-space: pre-wrap;
+        }
         .hub-footer {
             padding: 0 20px 32px;
             color: var(--muted);
             font-size: 13px;
             text-align: center;
+        }
+        @media (max-width: 640px) {
+            .processes-head,
+            .process-log-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .process-state {
+                text-align: left;
+            }
         }
     </style>
 </head>
@@ -150,8 +338,192 @@
                 <a class="button" href="/dashboard/">Abrir dashboard</a>
             </section>
         </div>
+
+        <section class="processes">
+            <div class="processes-head">
+                <div>
+                    <span class="hub-eyebrow">Automatización</span>
+                    <h2>Procesos de datos</h2>
+                    <p>Ejecute la extracción masiva y el preprocesamiento sin salir de la interfaz.</p>
+                </div>
+                <div class="process-state">
+                    <span id="process-badge" class="state-badge">Listo</span>
+                    <span id="process-step" class="process-step"></span>
+                </div>
+            </div>
+
+            <details class="credentials">
+                <summary>Credenciales de Scopus para la extracción</summary>
+                <p>Opcional si ya están definidas en .env. Se usan solo para el proceso actual y no se guardan.</p>
+                <div class="credentials-grid">
+                    <label>Apikey
+                        <input id="scopus-apikey" type="password" autocomplete="off" spellcheck="false">
+                    </label>
+                    <label>Token
+                        <input id="scopus-token" type="password" autocomplete="off" spellcheck="false">
+                    </label>
+                </div>
+            </details>
+
+            <div class="process-grid">
+                {% for job_id in ['extract', 'preprocess', 'pipeline'] %}
+                {% set job = process_jobs[job_id] %}
+                <div class="process-item">
+                    <span class="process-label">{{ job.label }}</span>
+                    <p>{{ job.description }}</p>
+                    <button type="button" class="button process-button" data-job="{{ job_id }}">Iniciar</button>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="process-log-wrap">
+                <div class="process-log-head">
+                    <span id="process-message">Sin procesos en ejecución.</span>
+                    <div class="process-log-actions">
+                        <button type="button" class="button secondary" id="stop-process" disabled>Detener</button>
+                        <button type="button" class="button secondary" id="restart-process" hidden>Reiniciar interfaz</button>
+                    </div>
+                </div>
+                <pre id="process-log">Los registros aparecerán aquí.</pre>
+            </div>
+        </section>
     </main>
 
     <footer class="hub-footer">ScienLac</footer>
+
+    <script>
+    (function () {
+        const csrf = document.querySelector('meta[name="csrf-token"]').content;
+        const badge = document.getElementById('process-badge');
+        const step = document.getElementById('process-step');
+        const message = document.getElementById('process-message');
+        const log = document.getElementById('process-log');
+        const stopButton = document.getElementById('stop-process');
+        const restartButton = document.getElementById('restart-process');
+        const startButtons = Array.from(document.querySelectorAll('[data-job]'));
+        const apikeyInput = document.getElementById('scopus-apikey');
+        const tokenInput = document.getElementById('scopus-token');
+        const labels = {
+            idle: 'Listo',
+            running: 'Ejecutando',
+            success: 'Completado',
+            error: 'Error',
+            stopped: 'Detenido',
+        };
+        let timer = null;
+
+        function setBadge(status) {
+            badge.textContent = labels[status] || 'Listo';
+            badge.className = 'state-badge ' + (status || '');
+            const running = status === 'running';
+            startButtons.forEach(button => { button.disabled = running; });
+            stopButton.disabled = !running;
+        }
+
+        function render(state) {
+            if (!state) return;
+            setBadge(state.status);
+            step.textContent = state.status === 'running' ? (state.step || '') : '';
+            message.textContent = state.message || 'Sin procesos en ejecución.';
+            log.textContent = state.logs && state.logs.length
+                ? state.logs.join('\n')
+                : 'Los registros aparecerán aquí.';
+            log.scrollTop = log.scrollHeight;
+            restartButton.hidden = !(state.status === 'success' && state.needs_restart);
+            if (!restartButton.hidden) restartButton.disabled = false;
+        }
+
+        async function readStatus() {
+            try {
+                const response = await fetch('/procesos/estado', {cache: 'no-store'});
+                if (!response.ok) return null;
+                return await response.json();
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function poll() {
+            const state = await readStatus();
+            render(state);
+            if (state && state.status === 'running') {
+                timer = setTimeout(poll, 1500);
+            }
+        }
+
+        async function post(url, payload) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {'X-CSRF-Token': csrf},
+                    body: new URLSearchParams(payload || {}),
+                });
+                return await response.json();
+            } catch (error) {
+                return {ok: false, error: 'No se pudo comunicar con la interfaz.'};
+            }
+        }
+
+        startButtons.forEach(button => {
+            button.addEventListener('click', async () => {
+                clearTimeout(timer);
+                message.textContent = 'Iniciando proceso...';
+                startButtons.forEach(item => { item.disabled = true; });
+                const data = await post('/procesos/iniciar', {
+                    job: button.dataset.job,
+                    apikey: apikeyInput.value,
+                    token: tokenInput.value,
+                });
+                if (!data.ok) {
+                    const state = await readStatus();
+                    render(state);
+                    message.textContent = data.error || data.message || 'No se pudo iniciar el proceso.';
+                    return;
+                }
+                apikeyInput.value = '';
+                tokenInput.value = '';
+                render(data.process);
+                timer = setTimeout(poll, 800);
+            });
+        });
+
+        stopButton.addEventListener('click', async () => {
+            const data = await post('/procesos/detener', {});
+            clearTimeout(timer);
+            message.textContent = data.message || data.error || 'Detención solicitada.';
+            timer = setTimeout(poll, 500);
+        });
+
+        restartButton.addEventListener('click', async () => {
+            restartButton.disabled = true;
+            const data = await post('/procesos/reiniciar', {});
+            message.textContent = data.message || data.error || 'Reiniciando...';
+            if (!data.ok) {
+                restartButton.disabled = false;
+                return;
+            }
+            let attempts = 0;
+            const waitForServer = async () => {
+                attempts += 1;
+                try {
+                    const response = await fetch('/health', {cache: 'no-store'});
+                    if (response.ok) {
+                        window.location.reload();
+                        return;
+                    }
+                } catch (error) {
+                }
+                if (attempts < 30) {
+                    setTimeout(waitForServer, 1500);
+                } else {
+                    message.textContent = 'No se pudo reiniciar automáticamente. Reinicie la aplicación manualmente.';
+                }
+            };
+            setTimeout(waitForServer, 2500);
+        });
+
+        poll();
+    })();
+    </script>
 </body>
 </html>

@@ -45,7 +45,6 @@ services:
       - "${EXTRACTOR_HOST_PORT:-5000}:5000"
     volumes:
       - dashboard_data:/app/dashboard/assets/data
-    command: ["up"]
     restart: unless-stopped
     stop_grace_period: 15s
 
