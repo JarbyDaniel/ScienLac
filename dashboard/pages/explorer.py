@@ -79,7 +79,7 @@ layout = html.Div([
             html.Span("0 registros", id='result-count', className='explorer-count'),
         ], className='explorer-header'),
         html.Div([
-            html.H3("Seleccione un tipo de producto"),
+            html.H3("Seleccione un tipo de producto", id='explorer-empty-title'),
             html.P(
                 "Elija la fuente y el tipo de producto para empezar a explorar los datos.",
                 id='explorer-empty-message',
